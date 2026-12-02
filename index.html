@@ -4,29 +4,187 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play Time Observations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
+  :root{
+    --ink:#000; --paper:#fff; --gray:#595959; --line:#d6d6d6; --thumb:#7f8c93;
+    --font:"Albert Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
   *{box-sizing:border-box}
-  body{margin:0;background:#111;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-  header{padding:1.25rem}
-  h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.05;margin:0}
-  .gallery{columns:4;column-gap:0}
-  figure{break-inside:avoid;position:relative;margin:0;overflow:hidden}
-  figure img{display:block;width:100%;height:auto}
-  figcaption{position:absolute;right:0;bottom:0;left:0;padding:.65rem .75rem;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:.95rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  @media(max-width:900px){.gallery{columns:3}}
-  @media(max-width:600px){.gallery{columns:2}}
+  html,body{height:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.4;
+       height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+  button,select,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 5px var(--paper)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- header ---------- */
+  header{padding:10px 16px 6px;background:var(--paper)}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  h1{margin:0;font-size:1.05rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .btn{min-height:44px;min-width:44px;padding:0 14px;border:2px solid var(--ink);border-radius:22px;background:var(--paper);font-weight:700;display:inline-flex;align-items:center;gap:8px}
+  .filter{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+  .filter label{font-weight:700}
+  .filter select{min-height:44px;padding:0 10px;border:2px solid var(--ink);border-radius:8px;background:var(--paper)}
+  #filterNote{font-size:.9rem;color:var(--gray)}
+
+  /* ---------- overview ---------- */
+  main{position:relative;min-height:0}
+  #overview{position:absolute;inset:0}
+  .scroller{position:absolute;inset:0;overflow:auto;scrollbar-width:none}
+  .scroller::-webkit-scrollbar{display:none}
+  .canvas{position:relative}
+  .disc{position:absolute;border:0;border-radius:50%;padding:0;mix-blend-mode:multiply}
+  .clabel{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;pointer-events:none;line-height:1.2}
+  .clabel b{display:block;font-size:1.05rem;font-weight:800}
+  .clabel span{font-size:.9rem;color:var(--gray)}
+  .tiles{position:absolute;inset:0;pointer-events:none}
+  .tile{position:absolute;transition:opacity .15s}
+  .tile svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .tile .f{fill:rgba(255,255,255,.66)}
+  .tile .none .f,.tile .f.none{stroke:#000;stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke;fill:rgba(255,255,255,.3)}
+  .tile .t{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+  .tile .t span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;font-size:14px;line-height:1.15;font-weight:500}
+  .tile.dim{opacity:.3}
+  .tile.hit .f{stroke:#000;stroke-width:2.5;vector-effect:non-scaling-stroke}
+
+  .axis{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:4px 16px 8px}
+  .axis span{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem}
+
+  input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;margin:0;width:100%;height:44px}
+  input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--thumb);margin-top:-12px;border:0}
+  input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+  input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--thumb);border:0}
+
+  /* ---------- zoomed circle (true circle, zoom in/out) ---------- */
+  #zoom{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper)}
+  #zoom[hidden],#overview[hidden]{display:none}
+  .zbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:8px 16px;border-bottom:1px solid var(--line)}
+  .zbar h2{margin:0;font-size:1.1rem;font-weight:800;line-height:1.2;flex:1 1 160px;min-width:0}
+  .zbar h2 small{display:block;font-size:.9rem;font-weight:500;color:var(--gray)}
+  .zoomctl{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .zoomctl .btn{padding:0;width:44px;justify-content:center;font-size:1.4rem;line-height:1}
+  .zoomctl .btn.wide{width:auto;padding:0 12px;font-size:1rem}
+  .zoomctl .btn:disabled{opacity:.35;cursor:default}
+  #zLevel{min-width:5.5ch;text-align:center;font-weight:700;font-size:.9rem}
+  .zview{flex:1;min-height:0;overflow:auto;position:relative;background:var(--paper)}
+  .zstage{position:relative}
+  .zcircle{position:absolute;border-radius:50%;transform-origin:0 0}
+  .card{position:absolute;display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;align-items:start;text-align:left;width:300px;height:128px;padding:10px;border:0;border-radius:6px;background:rgba(255,255,255,.82);overflow:hidden}
+  .card img,.card .ph{width:100px;height:100px;object-fit:cover;border-radius:4px;background:#eee;display:block}
+  .ph{display:flex;align-items:center;justify-content:center;text-align:center;font-size:.8rem;color:var(--gray);padding:6px;border:1px dashed #777}
+  .card .ct{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-weight:800;font-size:1rem;line-height:1.2;margin-bottom:3px}
+  .card .cd{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;font-size:.875rem;line-height:1.3}
+
+  /* ---------- dialogs ---------- */
+  dialog{border:2px solid var(--ink);border-radius:14px;padding:0;background:var(--paper);color:var(--ink);
+         width:min(960px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:hidden}
+  dialog::backdrop{background:rgba(0,0,0,.5)}
+  .sheet{position:relative;padding:24px;max-height:calc(100dvh - 24px);overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px;align-items:start}
+  .x{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);display:flex;align-items:center;justify-content:center;padding:0}
+  .x svg{width:18px;height:18px}
+  .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .media img,.media video{width:100%;max-height:60vh;object-fit:contain;background:#eee;border:2px solid var(--ink);display:block}
+  .media .ph{width:100%;height:200px;border:2px dashed #777}
+  .head h2{margin:0 52px 4px 0;font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.05;font-weight:800}
+  .head p{margin:2px 0;font-size:1.05rem}
+  .head .place{font-weight:700}
+  .desc p,.facts p{margin:0}
+  .desc h3,.facts h3{margin:0 0 4px;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gray)}
+  .fact{display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px 10px}
+  .fact .ic{width:28px;height:28px;margin-top:1px}
+  .fact .ic svg{width:100%;height:100%;overflow:visible}
+  .fact .ic .f{fill:none;stroke:var(--ink);stroke-width:2.5;vector-effect:non-scaling-stroke}
+  .fact .ic .f.none{stroke-dasharray:4 3}
+  .fact strong{font-size:1.1rem;font-weight:800;line-height:1.25;display:block}
+  .fact .why{grid-column:2;font-size:.95rem}
+  .dot{display:block;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);margin-top:1px}
+  blockquote{margin:0;padding:2px 0 2px 14px;border-left:4px solid var(--ink);font-size:1.05rem;font-style:italic}
+  .facts{display:flex;flex-direction:column;gap:16px}
+  .menu{grid-template-columns:1fr}
+  .menu h2{margin:0 52px 0 0;font-size:1.5rem;font-weight:800}
+  .menu p{margin:0 0 10px}
+  .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 20px;list-style:none;margin:6px 0 0;padding:0}
+  .keys li{display:flex;align-items:center;gap:10px;min-height:32px}
+  .sw{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--ink)}
+  .keys .ic{flex:none;width:26px;height:26px}
+  .keys .ic svg{width:100%;height:100%;overflow:visible}
+  .keys .ic .f{fill:none;stroke:var(--ink);stroke-width:2.5;vector-effect:non-scaling-stroke}
+  .keys .ic .f.none{stroke-dasharray:4 3}
+  .menu h3{margin:14px 0 0;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gray)}
+  @media(max-width:720px){
+    .sheet{grid-template-columns:1fr;padding:16px}
+    .col{display:contents}
+    .head{order:1}.media{order:2}.desc{order:3}.facts{order:4}
+    .head h2{margin-right:48px}
+    .menu{display:block}
+  }
+  @media(max-width:480px){
+    header{padding:8px 12px 4px}
+    h1{font-size:.9rem}
+    .axis{padding:2px 12px 6px;gap:8px}
+  }
+  .notice{padding:24px;max-width:48ch}
+  @media(prefers-reduced-motion:no-preference){
+    .zooming{animation:zin .35s ease-out}
+    @keyframes zin{from{transform:scale(.35);opacity:0}to{transform:none;opacity:1}}
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>Play Time Observations</h1>
+  <div class="bar">
+    <h1>Play Time Observations</h1>
+    <button class="btn" id="menuBtn" aria-haspopup="dialog">What is play? <span aria-hidden="true">&#9776;</span></button>
+  </div>
+  <div class="filter" id="filterRow">
+    <label for="trust">Safe because&hellip;</label>
+    <select id="trust"><option value="">Show all</option></select>
+    <span id="filterNote" aria-live="polite"></span>
+  </div>
 </header>
-<main class="gallery" id="gallery" aria-label="Play time observation photos"></main>
+
+<main>
+  <div id="overview">
+    <div class="scroller" id="scroller" tabindex="0" role="region" aria-label="Map of play observations, grouped by feeling. Scroll sideways from alone to collective.">
+      <div class="canvas" id="canvas"></div>
+    </div>
+  </div>
+  <div id="zoom" hidden>
+    <div class="zbar">
+      <button class="btn" id="backBtn"><span aria-hidden="true">&larr;</span> Back</button>
+      <h2 id="zTitle" tabindex="-1"></h2>
+      <div class="zoomctl" role="group" aria-label="Zoom">
+        <button class="btn" id="zOut" type="button" aria-label="Zoom out"><span aria-hidden="true">&minus;</span></button>
+        <span id="zLevel" aria-live="polite"></span>
+        <button class="btn" id="zIn" type="button" aria-label="Zoom in"><span aria-hidden="true">+</span></button>
+        <button class="btn wide" id="zFit" type="button">Full view</button>
+      </div>
+    </div>
+    <div class="zview" id="zview" tabindex="0" role="region" aria-label="Circle of entries. Scroll or drag to move around; use the zoom buttons to zoom in and out.">
+      <div class="zstage" id="zstage"><div class="zcircle" id="zcircle"></div></div>
+    </div>
+  </div>
+</main>
+
+<div class="axis" id="axis">
+  <span>Alone</span>
+  <input type="range" id="hslider" min="0" max="0" value="0" aria-label="Scroll sideways from alone to collective">
+  <span>Collective</span>
+</div>
+
+<dialog id="detail" aria-labelledby="dTitle"><div class="sheet" id="sheet"></div></dialog>
+<dialog id="menu" aria-labelledby="mTitle"><div class="sheet menu" id="msheet"></div></dialog>
+
 <script>
-// Small CSV parser that handles quoted fields, commas, and line breaks inside quotes.
+/* ============ CSV ============ */
 function parseCSV(text){
   const rows=[];let row=[],field='',q=false;
-  text=text.replace(/^\uFEFF/,'');
+  text=text.replace(/^﻿/,'');
   for(let i=0;i<text.length;i++){const c=text[i];
     if(q){ if(c=='"'){ if(text[i+1]=='"'){field+='"';i++} else q=false } else field+=c }
     else if(c=='"') q=true;
@@ -38,27 +196,378 @@ function parseCSV(text){
   const head=rows.shift();
   return rows.filter(r=>r.length>1).map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]||''])));
 }
-fetch('data/play-time-database.csv')
-  .then(response=>{if(!response.ok)throw new Error(`CSV request failed: ${response.status}`);return response.text()})
-  .then(text=>{
-    const gallery=document.getElementById('gallery');
-    for(const entry of parseCSV(text)){
-      if(!entry.photo)continue;
-      const figure=document.createElement('figure');
-      const image=document.createElement('img');
-      image.src=entry.photo;
-      image.alt=entry.activity||`Play time observation, row ${entry.row}`;
-      const caption=document.createElement('figcaption');
-      caption.textContent=entry.activity||'(untitled)';
-      figure.append(image,caption);
-      gallery.append(figure);
+
+/* ============ Vocabulary ============ */
+const CATS={
+  joy:{name:'Joy & Delight',color:'#FFD166'},
+  humor:{name:'Humor',color:'#EF476F'},
+  focus:{name:'Focus & Contentment',color:'#118AB2'},
+  wonder:{name:'Wonder',color:'#06D6A0'},
+  curiosity:{name:'Curiosity',color:'#8178BA'},
+  other:{name:'Other feelings',color:'#BDBDBD'}
+};
+const CAT_ORDER=['joy','humor','focus','wonder','curiosity','other'];
+function catOf(feeling){
+  const s=(feeling||'').toLowerCase(), hits=[];
+  if(/humor|silli/.test(s))hits.push('humor');
+  if(/joy|delight/.test(s))hits.push('joy');
+  if(/focus|presence|calm|content/.test(s))hits.push('focus');
+  if(/awe|wonder/.test(s))hits.push('wonder');
+  if(/curios/.test(s))hits.push('curiosity');
+  return hits.length===1?hits[0]:'other';
+}
+const PULLS={
+  curiosity:{name:'Curiosity',shape:'rect'},
+  challenge:{name:'Challenge',shape:'ellipse'},
+  instant:{name:'Instant gratification',shape:'diamond'},
+  visibility:{name:'Visibility',shape:'heart'},
+  urgency:{name:'Urgency',shape:'hexagon'},
+  community:{name:'Community',shape:'parallelogram'},
+  earned:{name:'Earned gratification',shape:'trapezoid'},
+  none:{name:'No pull recorded',shape:'none'}
+};
+function pullOf(p){
+  const s=(p||'').toLowerCase();
+  if(s.startsWith('curios'))return'curiosity'; if(s.startsWith('challenge'))return'challenge';
+  if(s.startsWith('instant'))return'instant'; if(s.startsWith('visib'))return'visibility';
+  if(s.startsWith('urgen'))return'urgency'; if(s.startsWith('communit'))return'community';
+  if(s.startsWith('earned'))return'earned'; return'none';
+}
+/* Shapes drawn in a 100x100 box. size = tile pixel size, pad = text area inset (top,right,bottom,left, %). */
+const SHAPES={
+  rect:{svg:'<polygon class="f" points="3,6 97,6 97,94 3,94"/>',w:156,h:80,pad:[8,6,8,6]},
+  ellipse:{svg:'<ellipse class="f" cx="50" cy="50" rx="48" ry="46"/>',w:164,h:92,pad:[16,14,16,14]},
+  diamond:{svg:'<polygon class="f" points="50,3 97,50 50,97 3,50"/>',w:200,h:120,pad:[25,24,25,24]},
+  heart:{svg:'<path class="f" d="M50 94C10 64 2 42 2 28C2 12 14 4 28 4C38 4 46 10 50 18C54 10 62 4 72 4C86 4 98 12 98 28C98 42 90 64 50 94Z"/>',w:180,h:120,pad:[20,16,30,16]},
+  hexagon:{svg:'<polygon class="f" points="26,5 74,5 98,50 74,95 26,95 2,50"/>',w:168,h:88,pad:[10,16,10,16]},
+  parallelogram:{svg:'<polygon class="f" points="16,6 98,6 84,94 2,94"/>',w:168,h:84,pad:[10,16,10,16]},
+  trapezoid:{svg:'<polygon class="f" points="22,6 78,6 98,94 2,94"/>',w:168,h:88,pad:[10,16,10,16]},
+  none:{svg:'<polygon class="f none" points="3,6 97,6 97,94 3,94"/>',w:156,h:80,pad:[8,6,8,6]}
+};
+const NS='http://www.w3.org/2000/svg';
+function shapeSVG(key,fixedAspect){
+  const s=document.createElementNS(NS,'svg');
+  s.setAttribute('viewBox','0 0 100 100');
+  if(!fixedAspect)s.setAttribute('preserveAspectRatio','none');
+  s.setAttribute('aria-hidden','true'); s.setAttribute('focusable','false');
+  s.innerHTML=SHAPES[key].svg; return s;
+}
+
+/* ============ Helpers ============ */
+function el(tag,attrs,...kids){
+  const n=document.createElement(tag);
+  for(const[k,v]of Object.entries(attrs||{})){
+    if(k==='class')n.className=v; else if(k==='text')n.textContent=v; else if(v!==false&&v!=null)n.setAttribute(k,v);
+  }
+  for(const k of kids.flat())if(k!=null)n.append(k);
+  return n;
+}
+const $=id=>document.getElementById(id);
+function fmtDate(s){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); if(!m)return s||'';
+  return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+const sideLabel=s=>s==='alone'?'Alone':'Collective';
+function groupLabel(g){return g==='Individual'?'Individual play':g==='Communal'?'Collective play':g==='Mixed'?'Mixed individual and collective play':g||'Not recorded'}
+
+/* ============ Build entries ============ */
+let entries=[];
+// Rows whose feeling text doesn't map cleanly to one color are assigned by hand.
+const CAT_OVERRIDE={'9':'joy','21':'joy'};
+function makeEntry(r){
+  const title=(r.activity||'').trim();
+  return {
+    row:r.row, title:title||`Untitled observation (row ${r.row})`, untitled:!title,
+    date:r.date, loc:r.location, desc:(r.description||'').trim(),
+    group:r.group, side:r.group==='Individual'?'alone':'collective',
+    feeling:r.feeling, feelingWhy:r.feeling_why, cat:CAT_OVERRIDE[r.row]||catOf(r.feeling),
+    pullText:r.pull, pullWhy:r.pull_why, pull:pullOf(r.pull),
+    playful:r.playful, playfulWhy:r.playful_why, tool:r.key_tool,
+    trust:r.trust, photo:r.photo, video:r.video, insight:(r.anything_else||'').trim()
+  };
+}
+
+/* ============ Circle layout ============ */
+function packTiles(tiles,D){
+  const R=D/2, Rt=R*.9, GAP=8;
+  for(let s=-Rt*.9; s<=-Rt*.05; s+=Rt*.05){
+    const rows=[]; let y=s, i=0, ok=true;
+    while(i<tiles.length){
+      const rowTop=y; let items=[],w=0,h=0;
+      while(i<tiles.length){
+        const t=tiles[i], nh=Math.max(h,t.h), nw=w+(items.length?GAP:0)+t.w;
+        const dy=Math.max(Math.abs(rowTop),Math.abs(rowTop+nh));
+        const cap=dy>=Rt?0:2*Math.sqrt(Rt*Rt-dy*dy);
+        if(nw<=cap){items.push(t);w=nw;h=nh;i++} else break;
+      }
+      if(!items.length){ok=false;break}
+      rows.push({items,w,h,top:rowTop}); y=rowTop+h+GAP;
     }
+    if(!ok)continue;
+    const bottom=y-GAP, shift=-(s+bottom)/2;
+    let fits=true;
+    for(const r of rows){
+      const top=r.top+shift, dy=Math.max(Math.abs(top),Math.abs(top+r.h));
+      if(dy>=Rt||r.w>2*Math.sqrt(Rt*Rt-dy*dy)){fits=false;break}
+    }
+    if(!fits)continue;
+    const out=[];
+    for(const r of rows){
+      let x=-r.w/2;
+      for(const t of r.items){out.push({t,x:x+t.w/2,y:r.top+shift+r.h/2});x+=t.w+GAP}
+    }
+    return out;
+  }
+  return null;
+}
+function buildGroups(){
+  const map=new Map();
+  for(const e of entries){const k=e.side+'|'+e.cat;if(!map.has(k))map.set(k,{side:e.side,cat:e.cat,list:[]});map.get(k).list.push(e)}
+  const groups=[...map.values()].sort((a,b)=>(a.side===b.side?0:a.side==='alone'?-1:1)||CAT_ORDER.indexOf(a.cat)-CAT_ORDER.indexOf(b.cat));
+  for(const g of groups){
+    const tiles=g.list.map(e=>({e,w:SHAPES[PULLS[e.pull].shape].w,h:SHAPES[PULLS[e.pull].shape].h}));
+    let D=Math.max(170,Math.ceil(2*Math.sqrt(tiles.reduce((a,t)=>a+t.w*t.h,0)*1.5/Math.PI)*.85)), placed=null;
+    while(!(placed=packTiles(tiles,D)))D+=10;
+    g.D=D;g.R=D/2;g.placed=placed;
+    g.pulls=new Set(g.list.map(e=>e.pull).filter(p=>p!=='none'));
+    g.id=g.side+'-'+g.cat;
+  }
+  return groups;
+}
+function position(groups){
+  let cx=0,cy=0,prev=null,flip=1;
+  for(const g of groups){
+    if(!prev){g.cx=g.R;g.cy=0}
+    else{
+      const sum=prev.R+g.R, shared=prev.side===g.side&&[...g.pulls].some(p=>prev.pulls.has(p));
+      const crossing=prev.side!==g.side;
+      const dist=shared?sum-.2*Math.min(prev.R,g.R):sum+(crossing?90:36);
+      const dy=flip*.25*sum; flip=-flip;
+      const dx=Math.sqrt(Math.max(dist*dist-dy*dy,(.3*dist)**2));
+      g.cx=prev.cx+dx; g.cy=prev.cy+dy; g.shared=shared;
+    }
+    prev=g;
+  }
+  const LAB=52, M=28;
+  const minY=Math.min(...groups.map(g=>g.cy-g.R))-LAB, minX=Math.min(...groups.map(g=>g.cx-g.R));
+  for(const g of groups){g.cx+=M-minX; g.cy+=M-minY}
+  return {w:Math.max(...groups.map(g=>g.cx+g.R))+M, h:Math.max(...groups.map(g=>g.cy+g.R))+M};
+}
+
+/* ============ Render overview ============ */
+let groups=[];
+function renderOverview(){
+  const canvas=$('canvas'); canvas.textContent='';
+  const size=position(groups);
+  canvas.style.width=size.w+'px'; canvas.style.height=size.h+'px';
+  const tilesLayer=el('div',{class:'tiles'});
+  const bySize=[...groups].sort((a,b)=>b.D-a.D); // smaller discs end up on top so they stay tappable
+  for(const g of bySize){
+    const c=CATS[g.cat], n=g.list.length;
+    const disc=el('button',{class:'disc',type:'button','data-g':g.id,
+      'aria-label':`${c.name}, ${sideLabel(g.side).toLowerCase()}, ${n} ${n===1?'entry':'entries'}. Open to see entries.`});
+    Object.assign(disc.style,{left:(g.cx-g.R)+'px',top:(g.cy-g.R)+'px',width:g.D+'px',height:g.D+'px',background:c.color});
+    disc.addEventListener('click',()=>openZoom(g,disc));
+    canvas.append(disc);
+    g.disc=disc;
+  }
+  for(const g of groups){
+    const c=CATS[g.cat], n=g.list.length;
+    canvas.append(el('div',{class:'clabel',style:`left:${g.cx}px;top:${g.cy-g.R-46}px`,'aria-hidden':'true'},
+      el('b',{text:c.name}), el('span',{text:`${sideLabel(g.side)} · ${n} ${n===1?'entry':'entries'}`})));
+    for(const p of g.placed){
+      const sh=SHAPES[PULLS[p.t.e.pull].shape], pad=sh.pad;
+      const tile=el('div',{class:'tile','data-trust':p.t.e.trust,style:`left:${g.cx+p.x-p.t.w/2}px;top:${g.cy+p.y-p.t.h/2}px;width:${p.t.w}px;height:${p.t.h}px`});
+      tile.append(shapeSVG(PULLS[p.t.e.pull].shape));
+      const t=el('div',{class:'t',style:`top:${pad[0]}%;right:${pad[1]}%;bottom:${pad[2]}%;left:${pad[3]}%`},el('span',{text:p.t.e.title}));
+      tile.append(t); tilesLayer.append(tile);
+    }
+  }
+  canvas.append(tilesLayer);
+  applyFilter(); syncSliders();
+}
+
+/* ============ Filter: "Safe because..." ============ */
+function applyFilter(){
+  const v=$('trust').value; let n=0;
+  document.querySelectorAll('.tile').forEach(t=>{
+    const match=!v||t.dataset.trust===v; if(match)n++;
+    t.classList.toggle('dim',!!v&&!match); t.classList.toggle('hit',!!v&&match);
+  });
+  $('filterNote').textContent=v?`${n} observations where ${v.toLowerCase()} made play feel safe`:'';
+}
+
+/* ============ Sliders (synced with scrolling) ============ */
+function syncSliders(){
+  const sc=$('scroller'), h=$('hslider');
+  const mx=sc.scrollWidth-sc.clientWidth;
+  h.max=Math.max(0,mx); h.value=sc.scrollLeft; h.disabled=mx<=0;
+}
+$('scroller').addEventListener('scroll',syncSliders,{passive:true});
+$('hslider').addEventListener('input',e=>{$('scroller').scrollLeft=+e.target.value});
+addEventListener('resize',()=>{syncSliders();if(!$('zoom').hidden)zoomResize()});
+$('trust').addEventListener('change',()=>{applyFilter()});
+
+/* ============ Zoomed circle ============ */
+const CARD={w:300,h:128};
+let zoomGroup=null, savedScroll=[0,0], lastDisc=null;
+const zs={D:0,s:1,fit:1,min:1,max:1.6,P:16,left:0,top:0};
+function zoomLayout(){
+  const v=$('zview'), S=zs.D*zs.s;
+  const w=Math.max(v.clientWidth,S+2*zs.P), h=Math.max(v.clientHeight,S+2*zs.P);
+  zs.left=(w-S)/2; zs.top=(h-S)/2;
+  const st=$('zstage'); st.style.width=w+'px'; st.style.height=h+'px';
+  const c=$('zcircle'); c.style.left=zs.left+'px'; c.style.top=zs.top+'px'; c.style.transform=`scale(${zs.s})`;
+  const atFit=zs.s<=zs.fit+.001;
+  $('zLevel').textContent=atFit?'Full view':Math.round(zs.s*100)+'%';
+  $('zOut').disabled=zs.s<=zs.min+.001; $('zIn').disabled=zs.s>=zs.max-.001; $('zFit').disabled=atFit;
+}
+function computeFit(){
+  const v=$('zview');
+  zs.fit=Math.min(1,(v.clientWidth-2*zs.P)/zs.D,(v.clientHeight-2*zs.P)/zs.D);
+  zs.min=zs.fit; zs.max=Math.max(1.6,zs.fit);
+}
+function setScale(ns){
+  const v=$('zview'); ns=Math.min(zs.max,Math.max(zs.min,ns)); if(Math.abs(ns-zs.s)<.0005)return;
+  // keep whatever is at the middle of the view in the middle
+  const px=(v.scrollLeft+v.clientWidth/2-zs.left)/zs.s, py=(v.scrollTop+v.clientHeight/2-zs.top)/zs.s;
+  zs.s=ns; zoomLayout();
+  v.scrollLeft=zs.left+px*ns-v.clientWidth/2; v.scrollTop=zs.top+py*ns-v.clientHeight/2;
+}
+function zoomResize(){
+  const wasFit=zs.s<=zs.fit+.001; computeFit();
+  zs.s=wasFit?zs.fit:Math.min(zs.max,Math.max(zs.min,zs.s)); zoomLayout();
+}
+$('zIn').addEventListener('click',()=>setScale(zs.s*1.25));
+$('zOut').addEventListener('click',()=>setScale(zs.s/1.25));
+$('zFit').addEventListener('click',()=>setScale(zs.fit));
+$('zview').addEventListener('wheel',e=>{ if(!e.ctrlKey)return; e.preventDefault(); setScale(zs.s*Math.exp(-e.deltaY*.01)); },{passive:false});
+
+function openZoom(g,disc){
+  const sc=$('scroller'); savedScroll=[sc.scrollLeft,sc.scrollTop]; lastDisc=disc; zoomGroup=g;
+  const c=CATS[g.cat], n=g.list.length;
+  const r=disc.getBoundingClientRect(), mr=document.querySelector('main').getBoundingClientRect();
+  $('zTitle').textContent=''; $('zTitle').append(`${c.name} — ${sideLabel(g.side)}`, el('small',{text:`${n} ${n===1?'entry':'entries'}. Choose one for details.`}));
+
+  const tiles=g.list.map(e=>({e,w:CARD.w,h:CARD.h}));
+  let D=Math.max(360,Math.ceil(2*Math.sqrt(n*CARD.w*CARD.h*1.5/Math.PI)*.85)), placed;
+  while(!(placed=packTiles(tiles,D)))D+=10;
+  zs.D=D;
+  const circle=$('zcircle'); circle.textContent='';
+  Object.assign(circle.style,{width:D+'px',height:D+'px',background:c.color});
+  for(const p of placed){
+    const e=p.t.e;
+    const media=e.photo?el('img',{src:e.photo,alt:`Photo for ${e.title}`,loading:'lazy'}):el('span',{class:'ph',text:'No photo'});
+    const b=el('button',{class:'card',type:'button','aria-haspopup':'dialog',style:`left:${D/2+p.x-CARD.w/2}px;top:${D/2+p.y-CARD.h/2}px`},media,
+      el('span',{},el('span',{class:'ct',text:e.title}),el('span',{class:'cd',text:e.desc||'No description recorded.'})));
+    b.addEventListener('click',()=>openDetail(e));
+    circle.append(b);
+  }
+  $('overview').hidden=true; $('axis').hidden=true; $('filterRow').hidden=true; $('zoom').hidden=false;
+  computeFit(); zs.s=zs.fit; zoomLayout();
+  const v=$('zview'); v.scrollLeft=0; v.scrollTop=0;
+  const zi=$('zoom'); zi.style.transformOrigin=`${r.left+r.width/2-mr.left}px ${r.top+r.height/2-mr.top}px`;
+  zi.classList.remove('zooming'); void zi.offsetWidth; zi.classList.add('zooming');
+  $('zTitle').focus({preventScroll:true});
+}
+function closeZoom(){
+  if($('zoom').hidden)return;
+  $('zoom').hidden=true; $('overview').hidden=false; $('axis').hidden=false; $('filterRow').hidden=false;
+  const sc=$('scroller'); sc.scrollLeft=savedScroll[0]; sc.scrollTop=savedScroll[1]; syncSliders();
+  zoomGroup=null; if(lastDisc)lastDisc.focus({preventScroll:true});
+}
+$('backBtn').addEventListener('click',closeZoom);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!document.querySelector('dialog[open]'))closeZoom();
+});
+
+/* ============ Dialogs ============ */
+const closeIcon=()=>{const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 20 20');s.setAttribute('aria-hidden','true');
+  s.innerHTML='<path d="M3 3L17 17M17 3L3 17" stroke="#000" stroke-width="2.5" stroke-linecap="round" fill="none"/>';return s};
+function xButton(dlg){const b=el('button',{class:'x',type:'button','aria-label':'Close'},closeIcon());b.addEventListener('click',()=>dlg.close());return b}
+for(const id of['detail','menu']){
+  const d=$(id);
+  d.addEventListener('click',e=>{if(e.target===d||e.target===d.firstElementChild&&false)d.close()});
+}
+// Clicks on the dark backdrop land on the <dialog> element itself only if the sheet doesn't cover that point.
+// The sheet fills the dialog, so also treat clicks outside the dialog's box as "outside".
+for(const id of['detail','menu']){
+  const d=$(id);
+  d.addEventListener('mousedown',e=>{
+    const r=d.getBoundingClientRect();
+    d._out=e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;
+  });
+  d.addEventListener('click',e=>{if(d._out){d._out=false;d.close()}});
+}
+
+function fact(icon,heading,why){return el('div',{class:'fact'},icon,el('strong',{text:heading}),why?el('p',{class:'why',text:why}):null)}
+function openDetail(e){
+  const sheet=$('sheet'); sheet.textContent='';
+  const cat=CATS[e.cat];
+  let media;
+  if(e.video){
+    media=el('video',{controls:'',playsinline:'',preload:'metadata',poster:e.photo||false,'aria-label':`Video for ${e.title}`},el('source',{src:e.video,type:'video/mp4'}),'Your browser cannot play this video.');
+  } else if(e.photo){
+    media=el('img',{src:e.photo,alt:`Photo for ${e.title}`});
+  } else media=el('div',{class:'ph',text:'No photo for this entry'});
+
+  const head=el('div',{class:'head'},
+    el('h2',{id:'dTitle',text:e.title}),
+    el('p',{text:fmtDate(e.date)}),
+    el('p',{class:'place',text:e.loc||''}));
+
+  const emotionIcon=el('span',{class:'dot',style:`background:${cat.color}`,'aria-hidden':'true'});
+  const pullIcon=el('span',{class:'ic'},shapeSVG(PULLS[e.pull].shape,true));
+  const stratIcon=el('span',{class:'ic'},(()=>{const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 100 100');s.setAttribute('aria-hidden','true');s.innerHTML='<rect class="f" x="10" y="10" width="80" height="80"/>';return s})());
+
+  const strategyHead=[e.playful,e.tool&&`key tool: ${e.tool}`].filter(Boolean);
+  const facts=el('div',{class:'facts'},
+    el('div',{},el('h3',{text:'Emotion evoked'}),fact(emotionIcon,e.feeling||'Not recorded',e.feelingWhy)),
+    el('div',{},el('h3',{text:'Pull to play'}),fact(pullIcon,e.pullText||'Not recorded',e.pullWhy)),
+    el('div',{},el('h3',{text:'Play strategy'}),fact(stratIcon,strategyHead.length?strategyHead.join(' · '):'Not recorded',e.playfulWhy)),
+    el('div',{},el('h3',{text:'Individual vs. collective'}),el('p',{text:groupLabel(e.group)})),
+    el('div',{},el('h3',{text:'Insight'}),e.insight?el('blockquote',{text:e.insight}):el('p',{text:'No insight recorded.'})));
+
+  sheet.append(xButton($('detail')),
+    el('div',{class:'col'},el('div',{class:'media'},media),el('div',{class:'desc'},el('h3',{text:'Description'}),el('p',{text:e.desc||'No description recorded.'}))),
+    el('div',{class:'col'},head,facts));
+  $('detail').showModal(); sheet.scrollTop=0;
+}
+
+/* ============ Menu: definition + key ============ */
+function renderMenu(){
+  const s=$('msheet'); s.textContent='';
+  const counts={},pc={};
+  entries.forEach(e=>{counts[e.cat]=(counts[e.cat]||0)+1;pc[e.pull]=(pc[e.pull]||0)+1});
+  const colorKey=el('ul',{class:'keys'},CAT_ORDER.filter(k=>k!=='other'||counts.other).map(k=>
+    el('li',{},el('span',{class:'sw',style:`background:${CATS[k].color}`}),el('span',{text:`${CATS[k].name} (${counts[k]||0})`}))));
+  const shapeKey=el('ul',{class:'keys'},Object.keys(PULLS).filter(k=>pc[k]).map(k=>
+    el('li',{},el('span',{class:'ic'},shapeSVG(PULLS[k].shape,true)),el('span',{text:`${PULLS[k].name} (${pc[k]})`}))));
+  s.append(xButton($('menu')),
+    el('h2',{id:'mTitle',text:'What is play?'}),
+    el('p',{text:'“Play is a state of being that people engage in for the sole purpose of the experience and the emotions it evokes, rather than the end result.'}),
+    el('p',{text:'Play at Northeastern grows as a voluntary, instinctual choice to explore and interact with our surroundings. It can be an individual or shared experience, initiated by desire, curiosity, challenge, instant gratification, chance, collection, urgency and visibility. And it results in positive feelings of joy, delight, contentment, curiosity, humor, or focus.”'}),
+    el('h3',{text:'How to read the map'}),
+    el('p',{text:`${entries.length} observations of play. Scroll sideways from alone to collective. Each circle holds the entries for one feeling; a bigger circle holds more entries. The shape of each box shows what pulled people into play. Circles that overlap share a pull but led to different feelings. Tap a circle to open it, use the zoom buttons to move between the full circle and a closer look, then tap an entry for its full card.`}),
+    el('h3',{text:'Feeling (circle color)'}),colorKey,
+    el('h3',{text:'Pull to play (box shape)'}),shapeKey);
+}
+$('menuBtn').addEventListener('click',()=>$('menu').showModal());
+
+/* ============ Boot ============ */
+fetch('data/play-time-database.csv')
+  .then(r=>{if(!r.ok)throw new Error('CSV request failed: '+r.status);return r.text()})
+  .then(text=>{
+    entries=parseCSV(text).filter(r=>r.row).map(makeEntry);
+    const trusts=[...new Set(entries.map(e=>e.trust).filter(Boolean))].sort();
+    for(const t of trusts)$('trust').append(el('option',{value:t,text:t}));
+    groups=buildGroups(); renderOverview(); renderMenu();
   })
-  .catch(error=>{
-    const message=document.createElement('p');
-    message.textContent='Unable to load the observation photos.';
-    document.getElementById('gallery').append(message);
-    console.error(error);
+  .catch(err=>{
+    console.error(err);
+    $('canvas').replaceChildren(el('div',{class:'notice',role:'alert'},
+      el('p',{text:'Unable to load the observations.'}),
+      el('p',{text:'This page reads data/play-time-database.csv, so open it through a local web server (for example, run "python3 -m http.server" in this folder) rather than double-clicking the file.'})));
   });
 </script>
 </body>

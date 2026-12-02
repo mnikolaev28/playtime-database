@@ -11,16 +11,18 @@ My hand-drawn sketches of a homepage and detail page are @sketches/[homepage pho
 All 41 entries the site must include are in @data/play-time-database.csv. Use only this data. Don't invent entries, fields, or details. Every entry must appear on the homepage. Show each entry's photo using the path in its photo column, for example photos/row-02.jpg. Row 26 also has a video in its video column, and row 17 has no photo.
 
 **My Sketches: Homepage**
-I organized the homepage primarily by [Location / Alphabet / Time / Category / Hierarchy], combined with [second one, if any].
+I organized the homepage primarily by the emotion elicited by each play entry, combined with the "pull" for playing in each entry, plotted based on individual vs. collective play. The idea is that there are circle groups plotted horizontally on a scrollable x-axis, based on the people involved: if there is two entries which evoke the same emotion but one is individually vs. communally, theey should each be located in two different circles of the same color. The pull to play is represented by the shape of the box containing the entries. And if there are circles near each other where the same pull to play was noted but had different results emotionally, the circles should overlap like shown in the sketch. @Untitled_Artwork 15.png @Untitled_Artwork 16.png @Untitled_Artwork 17.png
 
-- Please include my definition: [your definition]
-- Colors: [e.g., green = Curiosity, orange = Challenge]
-- Typefaces: [a superfamily from Google Fonts, e.g., IBM Plex Sans + IBM Plex Serif]
-- Size or position means: [e.g., bigger circles = more people playing]
-- What you can tap/click: [e.g., each circle opens that entry's detail page; tapping a color in the legend highlights only those entries; tapping "By time" rearranges the cards into a timeline]
+- Please include my definition: “Play is a state of being that people engage in for the sole purpose of the experience and the emotions it evokes, rather than the end result. 
+Play at Northeastern grows as a voluntary, instinctual choice to explore and interact with our surroundings. It can be an individual or shared experience, initiated by desire, curiosity, challenge, instant gratification, chance, collection, urgency and visibility. And it results in positive feelings of joy, delight, contentment, curiosity, humor, or focus.”
+
+- Colors: red #EF476F = Humor, blue #118AB2 = focus/contentment, green #06D6A0 = wonder, purple #8178BA = curiosity, yellow #FFD166 = joy/delight.
+- Typefaces: Albert Sans 
+- Size or position means: Size of circle categories should fit the number of entries inside
+- What you can tap/click: clicking on a circle category will zoom a user into that cricle to see the different entries contained clearer. Each entry in this wider view will contain the picture, title and a brief description. Each entry will be clickable, and clicking on it will pop up the full card of that events details, which a user can exit by clicking outside the card. 
 
 **My Sketches: Detail page**
-When someone clicks an entry, show a detail page with: [list the fields you want, e.g., name, date, place, description, the Insight quote]. Include a way back to the homepage.
+When someone clicks an entry, show a detail page with: title, date, place, description, emotion evoked, pull to play, play strategy used, individual vs. collective play, and the Insight quote. A user can exit by clicking outside the card, but also include an exit X button option just in case. 
 
 **Design**
 Don't design it for me.
