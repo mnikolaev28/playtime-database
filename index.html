@@ -24,8 +24,8 @@
   /* ---------- header ---------- */
   header{padding:10px 16px 6px;background:var(--paper)}
   .bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  h1{margin:0;font-size:1.05rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-  .btn{min-height:44px;min-width:44px;padding:0 14px;border:2px solid var(--ink);border-radius:22px;background:var(--paper);font-weight:700;display:inline-flex;align-items:center;gap:8px}
+  h1{min-width:0;margin:0;font-size:1.05rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .btn{white-space:nowrap;flex:none;min-height:44px;min-width:44px;padding:0 14px;border:2px solid var(--ink);border-radius:22px;background:var(--paper);font-weight:700;display:inline-flex;align-items:center;gap:8px}
   .filter{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
   .filter label{font-weight:700}
   .filter select{min-height:44px;padding:0 10px;border:2px solid var(--ink);border-radius:8px;background:var(--paper)}
@@ -51,6 +51,16 @@
   .tile.dim{opacity:.3}
   .tile.hit .f{stroke:#000;stroke-width:2.5;vector-effect:non-scaling-stroke}
 
+  /* playful hover: a circle (with its label and entries) pops up and springs back */
+  @media(prefers-reduced-motion:no-preference){
+    .disc,.clabel,.tile{transition:transform .45s cubic-bezier(.34,1.9,.5,1),opacity .15s}
+    .disc.lift,.disc:focus-visible{transform:translateY(-16px) scale(1.04)}
+    .clabel.lift{transform:translateX(-50%) translateY(-16px) scale(1.06)}
+    .tile.lift{transform:translateY(-16px) scale(1.04)}
+    .tile.lift:nth-child(odd){transition-delay:.02s}
+    .disc.lift::after{content:'';position:absolute;left:10%;right:10%;bottom:-18px;height:18px}
+  }
+  .disc{cursor:pointer}
   .axis{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:4px 16px 8px}
   .axis span{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem}
 
@@ -74,10 +84,11 @@
   .zview{flex:1;min-height:0;overflow:auto;position:relative;background:var(--paper)}
   .zstage{position:relative}
   .zcircle{position:absolute;border-radius:50%;transform-origin:0 0}
-  .card{position:absolute;display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;align-items:start;text-align:left;width:300px;height:128px;padding:10px;border:0;border-radius:6px;background:rgba(255,255,255,.82);overflow:hidden}
+  .card{position:absolute;display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;align-items:start;text-align:left;width:300px;height:150px;padding:10px;border:0;border-radius:6px;background:rgba(255,255,255,.82);overflow:hidden}
   .card img,.card .ph{width:100px;height:100px;object-fit:cover;border-radius:4px;background:#eee;display:block}
   .ph{display:flex;align-items:center;justify-content:center;text-align:center;font-size:.8rem;color:var(--gray);padding:6px;border:1px dashed #777}
   .card .ct{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-weight:800;font-size:1rem;line-height:1.2;margin-bottom:3px}
+  .card .cp{display:block;margin-top:3px;font-size:.8rem;line-height:1.2;color:var(--gray)}
   .card .cd{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;font-size:.875rem;line-height:1.3}
 
   /* ---------- dialogs ---------- */
@@ -133,6 +144,67 @@
     .zooming{animation:zin .35s ease-out}
     @keyframes zin{from{transform:scale(.35);opacity:0}to{transform:none;opacity:1}}
   }
+
+  /* ================= PHONE VERSION (Option A: stacked circles, one column, page scrolls down) =================
+     Everything below only applies at 600px wide and under; the laptop layout above is untouched. */
+  .mobile{display:none}
+  @media(max-width:600px){
+    html,body{height:auto}
+    body{display:block;height:auto;overflow:visible}
+    main{position:static}
+    #overview,#zoom,#axis{display:none!important}
+
+    header{padding:12px 16px 8px}
+    .bar{flex-wrap:wrap;gap:8px 12px}
+    h1{font-size:1rem}
+    .filter{margin-top:8px;gap:8px 12px}
+    .filter label,#filterNote{font-size:1rem}
+    #filterNote{width:100%;color:var(--ink)}
+
+    .mobile{display:block;padding:4px 16px 48px}
+    .mside{margin:24px 0 16px;padding-bottom:8px;border-bottom:2px solid var(--ink);font-size:1.25rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.2}
+    .mside span{font-size:1rem;font-weight:500;letter-spacing:0;text-transform:none}
+    .mgroup{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:28px}
+
+    .mcircle{width:min(var(--d),100%);aspect-ratio:1/1;border:2px solid var(--ink);border-radius:50%;padding:20px;
+             display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--ink)}
+    .mname{font-size:1.125rem;font-weight:800;line-height:1.2}
+    .mcount{font-size:1rem}
+    .mmatch{font-size:1rem;font-weight:700}
+    .mmatch:empty{display:none}
+    .mact{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:22px;background:var(--paper);font-size:1rem;font-weight:700}
+
+    .mpanel{width:100%;border:2px solid var(--ink);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:12px}
+    .mpanel[hidden]{display:none}
+    .mcard{display:grid;grid-template-columns:88px minmax(0,1fr) 20px;gap:12px;align-items:start;width:100%;min-height:44px;text-align:left;padding:10px;
+           background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:12px}
+    .mcard img,.mcard .ph{width:88px;height:88px;object-fit:cover;border-radius:6px;display:block;background:#eee}
+    .mcard .ph{font-size:1rem;padding:4px;color:var(--gray)}
+    .mbody{display:flex;flex-direction:column;gap:4px;min-width:0}
+    .mcard .ct{font-size:1rem;-webkit-line-clamp:3;line-clamp:3;margin:0}
+    .mcard .cd{font-size:1rem;line-height:1.35;-webkit-line-clamp:3;line-clamp:3}
+    .mcard .chev{align-self:center;font-size:1.75rem;font-weight:700;line-height:1}
+    .mcard .mtag{display:none;font-weight:800}
+    .mcard.hit{box-shadow:0 0 0 3px var(--ink)}
+    .mcard.hit .mtag{display:block}
+    .mpull{display:flex;align-items:center;gap:8px;font-size:1rem}
+    .mpull .ic{flex:none;width:22px;height:22px}
+    .mpull .ic svg{width:100%;height:100%;overflow:visible}
+    .mpull .ic .f{fill:none;stroke:var(--ink);stroke-width:2.5;vector-effect:non-scaling-stroke}
+    .mpull .ic .f.none{stroke-dasharray:4 3}
+    .mclose{align-self:stretch;justify-content:center}
+
+    /* dialogs become full-screen sheets that scroll down like the page */
+    dialog{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0}
+    .sheet{height:100%;max-height:none;padding:16px 16px 32px;gap:16px}
+    .x{position:fixed;top:8px;right:8px}
+    .head h2{font-size:1.5rem;margin:0 56px 4px 0}
+    .menu h2{font-size:1.5rem}
+    .desc h3,.facts h3,.menu h3{font-size:1rem}
+    .fact .why{font-size:1rem}
+    .keys{grid-template-columns:1fr}
+    .keys li{min-height:44px}
+  }
 </style>
 </head>
 <body>
@@ -169,6 +241,7 @@
       <div class="zstage" id="zstage"><div class="zcircle" id="zcircle"></div></div>
     </div>
   </div>
+  <div id="mobile" class="mobile"></div>
 </main>
 
 <div class="axis" id="axis">
@@ -335,6 +408,7 @@ function buildGroups(){
   return groups;
 }
 function position(groups){
+  const narrow=matchMedia('(max-width:720px)').matches; // small screens: centre every circle on one horizontal line
   let cx=0,cy=0,prev=null,flip=1;
   for(const g of groups){
     if(!prev){g.cx=g.R;g.cy=0}
@@ -342,7 +416,7 @@ function position(groups){
       const sum=prev.R+g.R, shared=prev.side===g.side&&[...g.pulls].some(p=>prev.pulls.has(p));
       const crossing=prev.side!==g.side;
       const dist=shared?sum-.2*Math.min(prev.R,g.R):sum+(crossing?90:36);
-      const dy=flip*.25*sum; flip=-flip;
+      const dy=narrow?0:flip*.25*sum; flip=-flip;
       const dx=Math.sqrt(Math.max(dist*dist-dy*dy,(.3*dist)**2));
       g.cx=prev.cx+dx; g.cy=prev.cy+dy; g.shared=shared;
     }
@@ -368,16 +442,21 @@ function renderOverview(){
       'aria-label':`${c.name}, ${sideLabel(g.side).toLowerCase()}, ${n} ${n===1?'entry':'entries'}. Open to see entries.`});
     Object.assign(disc.style,{left:(g.cx-g.R)+'px',top:(g.cy-g.R)+'px',width:g.D+'px',height:g.D+'px',background:c.color});
     disc.addEventListener('click',()=>openZoom(g,disc));
+    const lift=on=>canvas.querySelectorAll(`[data-g="${g.id}"]`).forEach(n=>n.classList.toggle('lift',on));
+    disc.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')lift(true)});
+    disc.addEventListener('pointerleave',()=>lift(false));
+    disc.addEventListener('focus',()=>lift(true));
+    disc.addEventListener('blur',()=>lift(false));
     canvas.append(disc);
     g.disc=disc;
   }
   for(const g of groups){
     const c=CATS[g.cat], n=g.list.length;
-    canvas.append(el('div',{class:'clabel',style:`left:${g.cx}px;top:${g.cy-g.R-46}px`,'aria-hidden':'true'},
+    canvas.append(el('div',{class:'clabel','data-g':g.id,style:`left:${g.cx}px;top:${g.cy-g.R-46}px`,'aria-hidden':'true'},
       el('b',{text:c.name}), el('span',{text:`${sideLabel(g.side)} · ${n} ${n===1?'entry':'entries'}`})));
     for(const p of g.placed){
       const sh=SHAPES[PULLS[p.t.e.pull].shape], pad=sh.pad;
-      const tile=el('div',{class:'tile','data-trust':p.t.e.trust,style:`left:${g.cx+p.x-p.t.w/2}px;top:${g.cy+p.y-p.t.h/2}px;width:${p.t.w}px;height:${p.t.h}px`});
+      const tile=el('div',{class:'tile','data-g':g.id,'data-trust':p.t.e.trust,style:`left:${g.cx+p.x-p.t.w/2}px;top:${g.cy+p.y-p.t.h/2}px;width:${p.t.w}px;height:${p.t.h}px`});
       tile.append(shapeSVG(PULLS[p.t.e.pull].shape));
       const t=el('div',{class:'t',style:`top:${pad[0]}%;right:${pad[1]}%;bottom:${pad[2]}%;left:${pad[3]}%`},el('span',{text:p.t.e.title}));
       tile.append(t); tilesLayer.append(tile);
@@ -395,6 +474,12 @@ function applyFilter(){
     t.classList.toggle('dim',!!v&&!match); t.classList.toggle('hit',!!v&&match);
   });
   $('filterNote').textContent=v?`${n} observations where ${v.toLowerCase()} made play feel safe`:'';
+  // phone layout: mark matching cards and show match counts on each circle
+  document.querySelectorAll('.mcard').forEach(c=>c.classList.toggle('hit',!!v&&c.dataset.trust===v));
+  document.querySelectorAll('.mcircle').forEach(b=>{
+    const g=groups.find(x=>x.id===b.dataset.g);
+    b.querySelector('.mmatch').textContent=v&&g?`${g.list.filter(e=>e.trust===v).length} match`:'';
+  });
 }
 
 /* ============ Sliders (synced with scrolling) ============ */
@@ -405,11 +490,12 @@ function syncSliders(){
 }
 $('scroller').addEventListener('scroll',syncSliders,{passive:true});
 $('hslider').addEventListener('input',e=>{$('scroller').scrollLeft=+e.target.value});
-addEventListener('resize',()=>{syncSliders();if(!$('zoom').hidden)zoomResize()});
+let wasNarrow=matchMedia('(max-width:720px)').matches;
+addEventListener('resize',()=>{const n=matchMedia('(max-width:720px)').matches;if(n!==wasNarrow){wasNarrow=n;if(groups.length)renderOverview()}syncSliders();if(!$('zoom').hidden)zoomResize()});
 $('trust').addEventListener('change',()=>{applyFilter()});
 
 /* ============ Zoomed circle ============ */
-const CARD={w:300,h:128};
+const CARD={w:300,h:150};
 let zoomGroup=null, savedScroll=[0,0], lastDisc=null;
 const zs={D:0,s:1,fit:1,min:1,max:1.6,P:16,left:0,top:0};
 function zoomLayout(){
@@ -459,7 +545,7 @@ function openZoom(g,disc){
     const e=p.t.e;
     const media=e.photo?el('img',{src:e.photo,alt:`Photo for ${e.title}`,loading:'lazy'}):el('span',{class:'ph',text:'No photo'});
     const b=el('button',{class:'card',type:'button','aria-haspopup':'dialog',style:`left:${D/2+p.x-CARD.w/2}px;top:${D/2+p.y-CARD.h/2}px`},media,
-      el('span',{},el('span',{class:'ct',text:e.title}),el('span',{class:'cd',text:e.desc||'No description recorded.'})));
+      el('span',{},el('span',{class:'ct',text:e.title}),el('span',{class:'cd',text:e.desc||'No description recorded.'}),el('span',{class:'cp',text:'Pull: '+(e.pull==='none'?'None recorded':PULLS[e.pull].name)})));
     b.addEventListener('click',()=>openDetail(e));
     circle.append(b);
   }
@@ -554,6 +640,53 @@ function renderMenu(){
 }
 $('menuBtn').addEventListener('click',()=>$('menu').showModal());
 
+/* ============ Phone layout: stacked circles, Alone at top, Collective at bottom ============ */
+function mobileCard(e){
+  const media=e.photo?el('img',{src:e.photo,alt:'',loading:'lazy'}):el('span',{class:'ph',text:'No photo'});
+  const b=el('button',{class:'mcard',type:'button','data-trust':e.trust,'aria-haspopup':'dialog'},
+    media,
+    el('span',{class:'mbody'},
+      el('span',{class:'mtag',text:`Safe because: ${e.trust}`}),
+      el('span',{class:'ct',text:e.title}),
+      el('span',{class:'cd',text:e.desc||'No description recorded.'}),
+      el('span',{class:'mpull'},el('span',{class:'ic'},shapeSVG(PULLS[e.pull].shape,true)),el('span',{text:PULLS[e.pull].name}))),
+    el('span',{class:'chev','aria-hidden':'true',text:'›'}));
+  b.addEventListener('click',()=>openDetail(e));
+  return b;
+}
+function renderMobile(){
+  const root=$('mobile'); root.textContent='';
+  for(const side of['alone','collective']){
+    const gs=groups.filter(g=>g.side===side); if(!gs.length)continue;
+    const total=gs.reduce((a,g)=>a+g.list.length,0);
+    const sec=el('section',{'aria-labelledby':'ms-'+side},
+      el('h2',{id:'ms-'+side,class:'mside'},sideLabel(side),el('span',{text:` · ${total} ${total===1?'entry':'entries'}`})));
+    for(const g of gs){
+      const c=CATS[g.cat], n=g.list.length, pid='mp-'+g.id;
+      const d=Math.round(190+45*Math.sqrt(n));
+      const btn=el('button',{class:'mcircle',type:'button','data-g':g.id,'aria-expanded':'false','aria-controls':pid,style:`--d:${d}px;background:${c.color}`},
+        el('span',{class:'mname',text:c.name}),el('span',{class:'mcount',text:`${n} ${n===1?'entry':'entries'}`}),
+        el('span',{class:'mmatch'}),el('span',{class:'mact',text:'Tap to open ▾'}));
+      const panel=el('div',{class:'mpanel',id:pid,hidden:'',style:`background:${c.color}`});
+      const toggle=open=>{
+        if(open&&!panel.childElementCount){
+          for(const e of g.list)panel.append(mobileCard(e));
+          const close=el('button',{class:'btn mclose',type:'button',text:`Close ${c.name}`});
+          close.addEventListener('click',()=>{toggle(false);btn.focus()});
+          panel.append(close); applyFilter();
+        }
+        btn.setAttribute('aria-expanded',String(open)); panel.hidden=!open;
+        btn.querySelector('.mact').textContent=open?'Tap to close ▴':'Tap to open ▾';
+      };
+      btn.addEventListener('click',()=>toggle(btn.getAttribute('aria-expanded')!=='true'));
+      sec.append(el('div',{class:'mgroup'},btn,panel));
+    }
+    root.append(sec);
+  }
+  applyFilter();
+}
+matchMedia('(max-width:600px)').addEventListener('change',e=>{if(e.matches)closeZoom()});
+
 /* ============ Boot ============ */
 fetch('data/play-time-database.csv')
   .then(r=>{if(!r.ok)throw new Error('CSV request failed: '+r.status);return r.text()})
@@ -561,13 +694,14 @@ fetch('data/play-time-database.csv')
     entries=parseCSV(text).filter(r=>r.row).map(makeEntry);
     const trusts=[...new Set(entries.map(e=>e.trust).filter(Boolean))].sort();
     for(const t of trusts)$('trust').append(el('option',{value:t,text:t}));
-    groups=buildGroups(); renderOverview(); renderMenu();
+    groups=buildGroups(); renderOverview(); renderMobile(); renderMenu();
   })
   .catch(err=>{
     console.error(err);
-    $('canvas').replaceChildren(el('div',{class:'notice',role:'alert'},
+    const note=()=>el('div',{class:'notice',role:'alert'},
       el('p',{text:'Unable to load the observations.'}),
-      el('p',{text:'This page reads data/play-time-database.csv, so open it through a local web server (for example, run "python3 -m http.server" in this folder) rather than double-clicking the file.'})));
+      el('p',{text:'This page reads data/play-time-database.csv, so open it through a local web server (for example, run "python3 -m http.server" in this folder) rather than double-clicking the file.'}));
+    $('canvas').replaceChildren(note()); $('mobile').replaceChildren(note());
   });
 </script>
 </body>
