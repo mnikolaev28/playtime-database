@@ -62,6 +62,7 @@
   }
   .disc{cursor:pointer}
   .axis{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:4px 16px 8px}
+  .axis[hidden]{display:none}
   .axis span{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem}
 
   input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;margin:0;width:100%;height:44px}
@@ -119,6 +120,8 @@
   .menu{grid-template-columns:1fr}
   .menu h2{margin:0 52px 0 0;font-size:1.5rem;font-weight:800}
   .menu p{margin:0 0 10px}
+  .menu p.def{font-weight:700}
+  .menu p.sub{margin:2px 0 0;font-size:.9rem;color:var(--gray)}
   .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 20px;list-style:none;margin:6px 0 0;padding:0}
   .keys li{display:flex;align-items:center;gap:10px;min-height:32px}
   .sw{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--ink)}
@@ -347,8 +350,10 @@ function groupLabel(g){return g==='Individual'?'Individual play':g==='Communal'?
 let entries=[];
 // Rows whose feeling text doesn't map cleanly to one color are assigned by hand.
 const CAT_OVERRIDE={'9':'joy','21':'joy'};
+// Rows with no activity name in the data get a hand-written title.
+const TITLE_OVERRIDE={'9':'Thrifting on Campus','23':'Rice Cake Tower'};
 function makeEntry(r){
-  const title=(r.activity||'').trim();
+  const title=(r.activity||'').trim()||TITLE_OVERRIDE[r.row]||'';
   return {
     row:r.row, title:title||`Untitled observation (row ${r.row})`, untitled:!title,
     date:r.date, loc:r.location, desc:(r.description||'').trim(),
@@ -632,12 +637,12 @@ function renderMenu(){
     el('li',{},el('span',{class:'ic'},shapeSVG(PULLS[k].shape,true)),el('span',{text:`${PULLS[k].name} (${pc[k]})`}))));
   s.append(xButton($('menu')),
     el('h2',{id:'mTitle',text:'What is play?'}),
-    el('p',{text:'“Play is a state of being that people engage in for the sole purpose of the experience and the emotions it evokes, rather than the end result.'}),
-    el('p',{text:'Play at Northeastern grows as a voluntary, instinctual choice to explore and interact with our surroundings. It can be an individual or shared experience, initiated by desire, curiosity, challenge, instant gratification, chance, collection, urgency and visibility. And it results in positive feelings of joy, delight, contentment, curiosity, humor, or focus.”'}),
+    el('p',{class:'def',text:'“Play is a state of being that people engage in for the sole purpose of the experience and the emotions it evokes, rather than the end result.'}),
+    el('p',{class:'def',text:'Play at Northeastern grows as a voluntary, instinctual choice to explore and interact with our surroundings. It can be an individual or shared experience, initiated by desire, curiosity, challenge, instant gratification, chance, collection, urgency and visibility. And it results in positive feelings of joy, delight, contentment, curiosity, humor, or focus.”'}),
     el('h3',{text:'How to read the map'}),
     el('p',{text:`${entries.length} observations of play. Scroll sideways from alone to collective. Each circle holds the entries for one feeling; a bigger circle holds more entries. The shape of each box shows what pulled people into play. Circles that overlap share a pull but led to different feelings. Tap a circle to open it, use the zoom buttons to move between the full circle and a closer look, then tap an entry for its full card.`}),
-    el('h3',{text:'Feeling (circle color)'}),colorKey,
-    el('h3',{text:'Pull to play (box shape)'}),shapeKey);
+    el('h3',{text:'Feeling (circle color)'}),el('p',{class:'sub',text:'What is the emotion evoked by play?'}),colorKey,
+    el('h3',{text:'Pull to play (box shape)'}),el('p',{class:'sub',text:'What draws people in to participate in the play?'}),shapeKey);
 }
 $('menuBtn').addEventListener('click',()=>$('menu').showModal());
 
