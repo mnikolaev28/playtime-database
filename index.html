@@ -55,7 +55,7 @@
   @media(prefers-reduced-motion:no-preference){
     .disc,.clabel,.tile{transition:transform .45s cubic-bezier(.34,1.9,.5,1),opacity .15s}
     .disc.lift,.disc:focus-visible{transform:translateY(-16px) scale(1.04)}
-    .clabel.lift{transform:translateX(-50%) translateY(-16px) scale(1.06)}
+    .clabel.lift{transform:translateX(-50%) translateY(calc(-20px - var(--r,0px)*.04))}
     .tile.lift{transform:translateY(-16px) scale(1.04)}
     .tile.lift:nth-child(odd){transition-delay:.02s}
     .disc.lift::after{content:'';position:absolute;left:10%;right:10%;bottom:-18px;height:18px}
@@ -425,6 +425,7 @@ function position(groups){
   const LAB=52, M=28;
   const minY=Math.min(...groups.map(g=>g.cy-g.R))-LAB, minX=Math.min(...groups.map(g=>g.cx-g.R));
   for(const g of groups){g.cx+=M-minX; g.cy+=M-minY}
+  if(!narrow)groups.slice(0,4).forEach(g=>{g.cy-=20}); // nudge the first four circles up so the opening view isn't so empty
   return {w:Math.max(...groups.map(g=>g.cx+g.R))+M, h:Math.max(...groups.map(g=>g.cy+g.R))+M};
 }
 
@@ -452,7 +453,7 @@ function renderOverview(){
   }
   for(const g of groups){
     const c=CATS[g.cat], n=g.list.length;
-    canvas.append(el('div',{class:'clabel','data-g':g.id,style:`left:${g.cx}px;top:${g.cy-g.R-46}px`,'aria-hidden':'true'},
+    canvas.append(el('div',{class:'clabel','data-g':g.id,style:`left:${g.cx}px;top:${g.cy-g.R-46}px;--r:${g.R}px`,'aria-hidden':'true'},
       el('b',{text:c.name}), el('span',{text:`${sideLabel(g.side)} · ${n} ${n===1?'entry':'entries'}`})));
     for(const p of g.placed){
       const sh=SHAPES[PULLS[p.t.e.pull].shape], pad=sh.pad;
