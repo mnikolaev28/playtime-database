@@ -29,17 +29,18 @@
   .btn.pill:active{transform:translateY(1px);box-shadow:none}
   .bar :focus-visible{outline-color:#fff;box-shadow:0 0 0 5px var(--redDark)}
   .btn{white-space:nowrap;flex:none;min-height:44px;min-width:44px;padding:0 14px;border:2px solid var(--ink);border-radius:22px;background:var(--paper);font-weight:700;display:inline-flex;align-items:center;gap:8px}
-  .key{padding:8px 16px 4px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 20px}
+  .key{padding:6px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
   .key[hidden]{display:none}
-  .keylabel{font-weight:800;font-size:1.05rem;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;line-height:44px}
-  .tabs{display:flex;gap:4px;flex-wrap:wrap}
-  .tab{min-height:44px;padding:0 12px;border:0;border-bottom:3px solid var(--line);background:none;font-weight:700;font-size:1rem;color:var(--gray)}
+  .keylabel{display:inline-flex;align-items:center;min-height:32px;padding:0 16px;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:.9rem;letter-spacing:.06em;text-transform:uppercase}
+  .tabs{display:flex;gap:2px;flex:none}
+  .tab{min-height:40px;padding:0 10px;border:0;border-bottom:3px solid var(--line);background:none;font-weight:700;font-size:.9rem;color:var(--gray)}
   .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
-  .kpanel{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:2px 8px;padding:4px 0}
-  .kbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 8px;border:2px solid transparent;border-radius:22px;background:none;font-size:1rem}
+  .kpanel{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 2px}
+  .kbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 9px 0 5px;border:2px solid transparent;border-radius:20px;background:none;font-size:.875rem;white-space:nowrap}
   .kbtn[aria-pressed=true]{border-color:var(--ink);font-weight:700}
   .kbtn:disabled{opacity:.45;cursor:default}
-  .sw{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--ink)}
+  .kbtn .ic{width:22px;height:22px}
+  .sw{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--ink)}
   .ic{flex:none;width:28px;height:28px;display:inline-block}
   .ic svg{width:100%;height:100%;overflow:visible}
   .ic .f{fill:none;stroke:var(--ink);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
@@ -60,8 +61,17 @@
   .pc.static .shape .f{stroke-width:3}
   .cgs{position:absolute;inset:0;z-index:5;pointer-events:none}
   .cg{position:absolute;pointer-events:none}
-  .chip{position:absolute;display:flex;align-items:center;padding:1px 5px 1px 6px;background:rgba(255,255,255,.94);border:1.5px solid #000;border-left-width:7px;border-radius:5px;overflow:hidden;font-size:var(--fs);line-height:1.12;font-weight:500;text-align:left;transition:opacity .15s}
-  .chip span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  .chip{position:absolute;display:flex;align-items:center;padding:1px 5px 1px 6px;background:rgba(255,255,255,.94);border:1.5px solid #000;border-left-width:7px;border-radius:5px;font-size:var(--fs);line-height:1.12;font-weight:500;text-align:left;transition:opacity .15s}
+  .chip .t{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  .who{display:flex;align-items:center}
+  .who .d{display:block;width:11px;height:11px;border-radius:50%;border:1.5px solid #000;background:#000}
+  .who .d+.d{margin-left:-4px}
+  .who .d.o{background:#fff}
+  .chip .who{position:absolute;top:-6px;right:-6px}
+  .legend{position:absolute;right:16px;bottom:8px;z-index:6;display:flex;gap:16px;padding:2px 10px;background:rgba(255,255,255,.9);border-radius:6px;font-size:.875rem;pointer-events:none}
+  .legend .lg{display:inline-flex;align-items:center;gap:6px}
+  span.cp.wl{display:flex;align-items:center;gap:6px}
+  span.cp.wl svg{width:20px;height:20px;flex:none;overflow:visible}
   .plabel{position:absolute;left:-10%;right:-10%;top:100%;margin-top:6px;text-align:center;line-height:1.15;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 2px #fff}
   .plabel b{display:block;font-size:calc(var(--fs)*1.2);font-weight:800}
   .plabel small{font-size:max(11px,calc(var(--fs)*.95));color:#333}
@@ -86,9 +96,10 @@
   .zbar h2{margin:0;font-size:1.2rem;font-weight:800;line-height:1.2;flex:1 1 200px;min-width:0}
   .zbar h2 small{display:block;font-size:.95rem;font-weight:500;color:var(--gray)}
   .zbar .ic{width:36px;height:36px}
-  .zview{flex:1;min-height:0;overflow:auto;padding:16px}
-  .zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;max-width:1300px;margin:0 auto}
-  .card{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;align-items:start;text-align:left;min-height:150px;padding:10px;border:2px solid var(--ink);border-left-width:10px;border-radius:8px;background:var(--paper)}
+  .zview{flex:1;min-height:0;overflow:auto;padding:24px 22px 22px}
+  .zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:26px 22px;max-width:1300px;margin:0 auto}
+  .card{position:relative;display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;align-items:start;text-align:left;min-height:150px;padding:10px;border:2px solid var(--ink);border-left-width:10px;border-radius:8px;background:var(--paper)}
+  .badge{position:absolute;top:-17px;left:-17px;z-index:1;width:42px;height:42px;padding:7px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center}
   .card img,.card .ph{width:100px;height:100px;object-fit:cover;border-radius:4px;background:#eee;display:block}
   .ph{display:flex;align-items:center;justify-content:center;text-align:center;font-size:.85rem;color:var(--gray);padding:6px;border:1px dashed #777}
   .card .ct{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-weight:800;font-size:1.05rem;line-height:1.2;margin-bottom:3px}
@@ -211,6 +222,11 @@
     <div class="scroller" id="scroller" role="region" aria-label="Map of play observations. Containers are the pull to play; colored clouds laid over them are the emotions.">
       <div class="canvas" id="canvas"></div>
     </div>
+    <div class="legend" aria-hidden="true">
+      <span class="lg"><span class="who"><span class="d"></span></span>Alone</span>
+      <span class="lg"><span class="who"><span class="d"></span><span class="d"></span></span>With others</span>
+      <span class="lg"><span class="who"><span class="d"></span><span class="d o"></span></span>Both</span>
+    </div>
   </div>
   <div id="zoom" hidden>
     <div class="zbar">
@@ -272,7 +288,6 @@ function emoOf(feeling){
 }
 // Pulls = the containers.
 const PULLS={
-  chance:{name:'Chance'},
   urgency:{name:'Urgency'},
   challenge:{name:'Challenge'},
   visibility:{name:'Visibility'},
@@ -283,7 +298,7 @@ const PULLS={
 };
 // Left-to-right order and top/bottom lane follow the sketch.
 // Approximate centre of each container in the sketch (0..1 across, 0..1 down); the layout keeps this arrangement.
-const SPOT={chance:[.08,.70],urgency:[.16,.25],challenge:[.31,.53],visibility:[.43,.21],curiosity:[.52,.70],instant:[.67,.19],earned:[.76,.66],community:[.91,.23]};
+const SPOT={urgency:[.16,.25],challenge:[.31,.53],visibility:[.43,.21],curiosity:[.52,.70],instant:[.67,.19],earned:[.76,.66],community:[.91,.23]};
 const PLAN=Object.keys(SPOT);
 const PULL_OVERRIDE={'15':'instant'}; // the one entry with no pull recorded is filed under instant gratification
 function pullOf(p){
@@ -291,7 +306,7 @@ function pullOf(p){
   if(s.startsWith('curios'))return'curiosity'; if(s.startsWith('challenge'))return'challenge';
   if(s.startsWith('instant'))return'instant'; if(s.startsWith('visib'))return'visibility';
   if(s.startsWith('urgen'))return'urgency'; if(s.startsWith('communit'))return'community';
-  if(s.startsWith('earned'))return'earned'; if(s.startsWith('chance'))return'chance'; return'instant';
+  if(s.startsWith('earned'))return'earned'; return'instant';
 }
 // Location tab: each entry's free-text place sorted into three groups by hand (by row).
 const LOCS={home:'Home',campus:'Campus',off:'Off campus'};
@@ -299,12 +314,10 @@ const LOC_BY_ROW={2:'home',3:'home',4:'campus',5:'campus',6:'home',7:'off',8:'ho
 
 /* Shapes: unit-box polygons (0..1). "pack" is the convex area chips are placed in. */
 function ngon(n,cx,cy,rx,ry,rot){return Array.from({length:n},(_,i)=>{const a=rot+i*2*Math.PI/n;return[cx+rx*Math.cos(a),cy+ry*Math.sin(a)]})}
-const STAR=Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?.2:.5;return[.5+r*Math.cos(a),.53+r*Math.sin(a)]});
 const CLOUD=Array.from({length:140},(_,i)=>{const a=i*2*Math.PI/140,r=.38+.09*Math.cos(6*a);return[.5+r*Math.cos(a),.5+r*Math.sin(a)]});
 const HEART='M50 94C10 64 2 42 2 28C2 12 14 4 28 4C38 4 46 10 50 18C54 10 62 4 72 4C86 4 98 12 98 28C98 42 90 64 50 94Z';
 const poly=pts=>`<polygon class="f" points="${pts.map(p=>(p[0]*100).toFixed(1)+','+(p[1]*100).toFixed(1)).join(' ')}"/>`;
 const SH={
-  chance:{svg:poly(STAR),ar:1,fixed:230},
   urgency:{pack:[[.5,.02],[.98,.38],[.82,.98],[.18,.98],[.02,.38]],ar:.85,svg:poly([[.5,.02],[.98,.38],[.82,.98],[.18,.98],[.02,.38]])},
   challenge:{pack:[[.5,.02],[.98,.98],[.02,.98]],ar:.72,svg:poly([[.5,.02],[.98,.98],[.02,.98]])},
   visibility:{pack:[[.5,.02],[.98,.5],[.5,.98],[.02,.5]],ar:.85,svg:poly([[.5,.02],[.98,.5],[.5,.98],[.02,.5]])},
@@ -313,7 +326,7 @@ const SH={
   earned:{pack:[[.2,.1],[.8,.1],[.94,.35],[.5,.88],[.06,.35]],ar:.8,svg:`<path class="f" d="${HEART}"/>`},
   community:{pack:[[.22,.2],[.78,.2],[.9,.5],[.78,.8],[.22,.8],[.1,.5]],hit:CLOUD,ar:.8,svg:poly(CLOUD)}
 };
-SH.earned.cy=.42; SH.chance.hit=STAR; SH.earned.hit=[[.02,.3],[.15,.05],[.5,.2],[.85,.05],[.98,.3],[.5,.97]];
+SH.earned.cy=.42; SH.earned.hit=[[.02,.3],[.15,.05],[.5,.2],[.85,.05],[.98,.3],[.5,.97]];
 const NS='http://www.w3.org/2000/svg';
 function svgEl(tag,attrs){const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs||{}))n.setAttribute(k,v);return n}
 function shapeSVG(key,cls){
@@ -495,7 +508,7 @@ function renderOverview(){
     const cg=el('div',{class:'cg','data-p':it.k,style:pos});
     it.list.forEach((e,i)=>{
       const s=it.slots[i];
-      cg.append(el('span',{class:'chip','data-row':e.row,style:`left:${s.x}px;top:${s.y}px;width:${CW}px;height:${CH}px;border-left-color:${EMO[e.emo].ink}`},el('span',{text:e.title})));
+      cg.append(el('span',{class:'chip','data-row':e.row,style:`left:${s.x}px;top:${s.y}px;width:${CW}px;height:${CH}px;border-left-color:${EMO[e.emo].ink}`},el('span',{class:'t',text:e.title}),whoDots(e)));
     });
     cg.append(el('span',{class:'plabel'},el('b',{text:pn}),el('small',{text:n?plural(n,'entry','entries'):'no entries recorded'})));
     if(n){
@@ -584,7 +597,8 @@ tabBtns.forEach((b,i)=>{
 function entryCard(e){
   const media=e.photo?el('img',{src:e.photo,alt:'',loading:'lazy'}):el('span',{class:'ph',text:'No photo'});
   const b=el('button',{class:'card',type:'button','aria-haspopup':'dialog',style:`border-left-color:${EMO[e.emo].ink}`},media,
-    el('span',{},el('span',{class:'ct',text:e.title}),el('span',{class:'cd',text:e.desc||'No description recorded.'}),el('span',{class:'cp',text:'Emotion: '+EMO[e.emo].name})));
+    el('span',{},el('span',{class:'ct',text:e.title}),el('span',{class:'cd',text:e.desc||'No description recorded.'}),el('span',{class:'cp',text:'Emotion: '+EMO[e.emo].name}),whyLine(e)));
+  b.append(el('span',{class:'badge ic','aria-hidden':'true'},shapeSVG(e.pull)));
   b.addEventListener('click',()=>openDetail(e));
   return b;
 }
@@ -650,6 +664,23 @@ function mkIcon(key){
   s.innerHTML=SICON[key]; return s;
 }
 
+/* ============ Alone vs. with others: dots on the map, person icons in the cards ============ */
+const whoKind=g=>g==='Individual'?'solo':g==='Communal'?'group':'mixed';
+const whoLabel=g=>({solo:'Alone',group:'With others',mixed:'Alone & with others'})[whoKind(g)];
+function whoDots(e){
+  const k=whoKind(e.group), w=el('span',{class:'who','aria-hidden':'true'},el('span',{class:'d'}));
+  if(k!=='solo')w.append(el('span',{class:'d'+(k==='mixed'?' o':'')}));
+  return w;
+}
+function whoIcon(g){
+  const k=whoKind(g), s=svgEl('svg',{viewBox:'0 0 24 24','aria-hidden':'true',focusable:'false',fill:'none',stroke:'#000','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round'});
+  const f=k==='mixed'?' fill="#000"':'';
+  s.innerHTML=k==='solo'?'<circle cx="12" cy="8" r="4"/><path d="M4.5 21c0-4.5 3.4-7 7.5-7s7.5 2.5 7.5 7"/>'
+    :`<circle cx="8.5" cy="8" r="3.5"${f}/><path d="M2 20c0-4 2.8-6 6.5-6s6.5 2 6.5 6z"${f}/><circle cx="17" cy="9" r="3"/><path d="M15.5 14.2c.5-.1 1-.2 1.5-.2 3 0 5 1.8 5 5.5"/>`;
+  return s;
+}
+const whyLine=e=>el('span',{class:'cp wl'},whoIcon(e.group),el('span',{text:whoLabel(e.group)}));
+
 /* ============ Dialogs ============ */
 const closeIcon=()=>{const s=svgEl('svg',{viewBox:'0 0 20 20','aria-hidden':'true'});
   s.innerHTML='<path d="M3 3L17 17M17 3L3 17" stroke="#000" stroke-width="2.5" stroke-linecap="round" fill="none"/>';return s};
@@ -682,7 +713,7 @@ function openDetail(e){
     el('div',{},el('h3',{text:'Emotion evoked'}),fact(emotionIcon,e.feeling||'Not recorded',e.feelingWhy)),
     el('div',{},el('h3',{text:'Pull to play'}),fact(pullIcon,e.pullText||'Not recorded',e.pullWhy)),
     el('div',{},el('h3',{text:'Play strategy'}),fact(stratIcon,strategyHead.length?strategyHead.join(' · '):'Not recorded',e.playfulWhy)),
-    el('div',{},el('h3',{text:'Individual vs. collective'}),el('p',{text:groupLabel(e.group)})),
+    el('div',{},el('h3',{text:'Individual vs. collective'}),fact(el('span',{class:'ic'},whoIcon(e.group)),groupLabel(e.group),null)),
     el('div',{},el('h3',{text:'What made play feel safe'}),fact(el('span',{class:'ic'},mkIcon('shield')),e.trust||'Not recorded',e.trustWhy)));
   sheet.append(xButton($('detail')),
     el('div',{class:'col'},el('div',{class:'media'},media),el('div',{class:'desc'},el('h3',{text:'Description'}),el('p',{text:e.desc||'No description recorded.'})),
@@ -715,7 +746,7 @@ function mobileCard(e){
     el('span',{class:'mbody'},
       el('span',{class:'ct',text:e.title}),
       el('span',{class:'cd',text:e.desc||'No description recorded.'}),
-      el('span',{class:'cp',text:'Emotion: '+EMO[e.emo].name})),
+      el('span',{class:'cp',text:'Emotion: '+EMO[e.emo].name}),whyLine(e)),
     el('span',{class:'chev','aria-hidden':'true',text:'›'}));
   b.addEventListener('click',()=>openDetail(e));
   return b;
