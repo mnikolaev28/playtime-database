@@ -253,10 +253,10 @@ function parseCSV(text){
 /* ============ Vocabulary ============ */
 // Emotions = the clouds. color = cloud/swatch; ink = darker version for edges and bars.
 const EMO={
-  focus:{name:'Focus & contentment',color:'#118AB2',ink:'#118AB2'},
-  joy:{name:'Joy & delight',color:'#FFD166',ink:'#FFD166'},
+  focus:{name:'Focus',color:'#118AB2',ink:'#118AB2'},
+  joy:{name:'Joy',color:'#FFD166',ink:'#FFD166'},
   humor:{name:'Humor',color:'#EF476F',ink:'#EF476F'},
-  awe:{name:'Awe & wonder',color:'#06D6A0',ink:'#06D6A0'}
+  awe:{name:'Wonder',color:'#06D6A0',ink:'#06D6A0'}
 };
 const EMO_ORDER=['focus','joy','humor','awe'];
 function emoOf(feeling){
@@ -347,6 +347,7 @@ function makeEntry(r){
     pullText:r.pull, pullWhy:r.pull_why, pull:PULL_OVERRIDE[r.row]||pullOf(r.pull),
     playful:r.playful, playfulWhy:r.playful_why, tool:r.key_tool,
     where:LOC_BY_ROW[+r.row]||'campus',
+    trust:r.trust, trustWhy:r.trust_why,
     photo:r.photo, video:r.video, insight:(r.anything_else||'').trim()
   };
 }
@@ -356,8 +357,8 @@ function pullHint(k){ // the "(Can I?)" wording comes from the data itself
 }
 
 /* ============ Layout: containers (pull) packed close together like the sketch, sized to fit the screen ============ */
-let FS=14,CW=136,CH=38;const GAP=6;
-function setChip(fs){FS=fs;CW=Math.round(fs*9.7);CH=Math.round(fs*2.25+6)}
+let FS=14,CW=136,CH=38,PW=146,PH=44;const GAP=6;
+function setChip(fs){FS=fs;CW=Math.round(fs*9.7);CH=Math.round(fs*2.25+6);PW=CW+10;PH=CH+6} // PW/PH = the roomier cell each chip is given
 function chord(pts,y){
   const xs=[];
   for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];
@@ -365,25 +366,25 @@ function chord(pts,y){
   return xs.length<2?null:[Math.min(...xs),Math.max(...xs)];
 }
 function rowSpan(pts,y){
-  const a=chord(pts,y),b=chord(pts,y+CH); if(!a||!b)return null;
-  const l=Math.max(a[0],b[0])+8,r=Math.min(a[1],b[1])-8; return r-l>=CW?[l,r]:null;
+  const a=chord(pts,y),b=chord(pts,y+PH); if(!a||!b)return null;
+  const l=Math.max(a[0],b[0])+8,r=Math.min(a[1],b[1])-8; return r-l>=PW?[l,r]:null;
 }
 function packChips(n,W,H,unit){
   const pts=unit.map(p=>({x:p[0]*W,y:p[1]*H}));
   const rows=[]; let left=n,y=H*.03;
-  while(left>0&&y+CH<=H){
+  while(left>0&&y+PH<=H){
     const sp=rowSpan(pts,y);
     if(!sp){y+=4;continue}
-    const k=Math.min(left,Math.floor((sp[1]-sp[0]+GAP)/(CW+GAP)));
-    rows.push({y,k}); left-=k; y+=CH+GAP;
+    const k=Math.min(left,Math.floor((sp[1]-sp[0]+GAP)/(PW+GAP)));
+    rows.push({y,k}); left-=k; y+=PH+GAP;
   }
   if(left>0)return null;
-  const last=rows[rows.length-1], shift=Math.floor((H*.96-(last.y+CH))/2);
-  if(shift>0&&rows.every(r=>{const sp=rowSpan(pts,r.y+shift);return sp&&Math.floor((sp[1]-sp[0]+GAP)/(CW+GAP))>=r.k}))rows.forEach(r=>r.y+=shift);
+  const last=rows[rows.length-1], shift=Math.floor((H*.96-(last.y+PH))/2);
+  if(shift>0&&rows.every(r=>{const sp=rowSpan(pts,r.y+shift);return sp&&Math.floor((sp[1]-sp[0]+GAP)/(PW+GAP))>=r.k}))rows.forEach(r=>r.y+=shift);
   const slots=[];
   for(const r of rows){
-    const sp=rowSpan(pts,r.y), cx=(sp[0]+sp[1])/2, w=r.k*CW+(r.k-1)*GAP;
-    for(let i=0;i<r.k;i++)slots.push({x:cx-w/2+i*(CW+GAP),y:r.y});
+    const sp=rowSpan(pts,r.y), cx=(sp[0]+sp[1])/2, w=r.k*PW+(r.k-1)*GAP;
+    for(let i=0;i<r.k;i++)slots.push({x:cx-w/2+i*(PW+GAP)+(PW-CW)/2,y:r.y+(PH-CH)/2});
   }
   return slots;
 }
@@ -404,7 +405,7 @@ function sizeItems(){
   for(const it of items){
     const sh=SH[it.k]; let W,H;
     if(!it.list.length){W=H=Math.round(190*FS/14);it.slots=[]}
-    else for(W=CW+24;;W+=8){H=Math.round(W*sh.ar);const s=packChips(it.list.length,W,H,sh.pack);if(s){it.slots=s;break}}
+    else for(W=PW+24;;W+=8){H=Math.round(W*sh.ar);const s=packChips(it.list.length,W,H,sh.pack);if(s){it.slots=s;break}}
     if(it.list.length===1)it.slots=[{x:(W-CW)/2,y:H*(sh.cy||.5)-CH/2}]; // lone entry sits in the middle of its shape
     it.W=W;it.H=H;
   }
@@ -612,6 +613,7 @@ const SICON={
   shape:'<rect x="3" y="12" width="9" height="9"/><circle cx="16.5" cy="7.5" r="4.5"/>',
   texture:'<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 14c3-3 6 3 9 0s6 3 9 0M3 20c3-3 6 3 9 0s6 3 9 0"/>',
   orient:'<path d="M20 12a8 8 0 11-3-6.2M20 4v4h-4"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
   sparkle:'<path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'
 };
 function strategyIcon(e){
@@ -623,6 +625,9 @@ function strategyIcon(e){
   let key='sparkle';
   for(const[r,k]of T)if(r.test(tool)){key=k;break}
   if(key==='sparkle')for(const[r,k]of P)if(r.test(pf)){key=k;break}
+  return mkIcon(key);
+}
+function mkIcon(key){
   const s=svgEl('svg',{viewBox:'0 0 24 24','aria-hidden':'true',focusable:'false',fill:'none',stroke:'#000','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round'});
   s.innerHTML=SICON[key]; return s;
 }
@@ -660,9 +665,10 @@ function openDetail(e){
     el('div',{},el('h3',{text:'Pull to play'}),fact(pullIcon,e.pullText||'Not recorded',e.pullWhy)),
     el('div',{},el('h3',{text:'Play strategy'}),fact(stratIcon,strategyHead.length?strategyHead.join(' · '):'Not recorded',e.playfulWhy)),
     el('div',{},el('h3',{text:'Individual vs. collective'}),el('p',{text:groupLabel(e.group)})),
-    el('div',{},el('h3',{text:'Insight'}),e.insight?el('blockquote',{text:e.insight}):el('p',{text:'No insight recorded.'})));
+    el('div',{},el('h3',{text:'What made play feel safe'}),fact(el('span',{class:'ic'},mkIcon('shield')),e.trust||'Not recorded',e.trustWhy)));
   sheet.append(xButton($('detail')),
-    el('div',{class:'col'},el('div',{class:'media'},media),el('div',{class:'desc'},el('h3',{text:'Description'}),el('p',{text:e.desc||'No description recorded.'}))),
+    el('div',{class:'col'},el('div',{class:'media'},media),el('div',{class:'desc'},el('h3',{text:'Description'}),el('p',{text:e.desc||'No description recorded.'})),
+      el('div',{class:'desc'},el('h3',{text:'Insight'}),e.insight?el('blockquote',{text:e.insight}):el('p',{text:'No insight recorded.'}))),
     el('div',{class:'col'},head,facts));
   $('detail').style.setProperty('--oc',EMO[e.emo].color);
   $('detail').showModal(); sheet.scrollTop=0;
