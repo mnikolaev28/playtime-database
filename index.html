@@ -119,7 +119,10 @@
   blockquote{margin:0;padding:2px 0 2px 14px;border-left:4px solid var(--ink);font-size:1.05rem;font-style:italic}
   .facts{display:flex;flex-direction:column;gap:16px}
   .menu{grid-template-columns:1fr}
-  .menu h2{margin:0 52px 0 0;font-size:1.5rem;font-weight:800}
+  .menu h2{margin:0 52px 4px 0;font-size:clamp(2rem,5vw,3rem);line-height:1.05;font-weight:800}
+  .menu .subhead{margin:0 0 14px;font-size:1.2rem;font-weight:500;color:var(--gray)}
+  .menu .defbox{margin:6px 0 4px;padding:2px 0 2px 16px;border-left:5px solid var(--red)}
+  .menu .defbox p:last-child{margin-bottom:0}
   .menu p{margin:0 0 10px}
   .menu p.def{font-weight:700}
   .menu h3{margin:14px 0 0;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gray)}
@@ -679,10 +682,12 @@ function renderMenu(){
   const s=$('msheet'); s.textContent='';
   s.append(xButton($('menu')),
     el('h2',{id:'mTitle',text:'What is play?'}),
-    el('p',{class:'def',text:'“Play is a state of being that people engage in for the sole purpose of the experience and the emotions it evokes, rather than the end result.'}),
-    el('p',{class:'def',text:'Play at Northeastern grows as a voluntary, instinctual choice to explore and interact with our surroundings. It can be an individual or shared experience, initiated by desire, curiosity, challenge, instant gratification, chance, collection, urgency and visibility. And it results in positive feelings of joy, delight, contentment, curiosity, humor, or focus.”'}),
+    el('p',{class:'subhead',text:'How can we define play on the Northeastern University campus?'}),
+    el('div',{class:'defbox'},
+      el('p',{class:'def',text:'“Play is a state of being that people engage in for the sole purpose of the experience and the emotions it evokes, rather than the end result.'}),
+      el('p',{class:'def',text:'Play at Northeastern grows as a voluntary, instinctual choice to explore and interact with our surroundings. It can be an individual or shared experience, initiated by desire, curiosity, challenge, instant gratification, chance, collection, urgency and visibility. And it results in positive feelings of joy, delight, contentment, curiosity, humor, or focus.”'})),
     el('h3',{text:'How to read the map'}),
-    el('p',{text:`${entries.length} observations of play. Each container shape is a pull to play: what drew people in. Each small box inside is one observation, and its colored edge is the emotion it evoked. The soft colored clouds laid over the containers are those emotions, so a cloud reaching across several containers shows which pulls led to the same feeling. Clouds sit behind the entries and can spill onto empty space. Use the key to highlight one emotion, pull or location. Select a container to open its entries, then select an entry for its full card.`}));
+    el('p',{text:`Graphs ${entries.length} observations of Play at Northeastern University. Each container shape is representative of a pull to play: what drew people in and incentivized them to play? The containers hold all associated play entries, each displayed as a small box inside is one observation. The soft colored clouds laid over the containers are those emotions, so a cloud reaching across several containers shows which pulls led to the same feeling. Clouds sit behind the entries and can spill onto empty space. Use the key to highlight one emotion, pull or location. Select a container to open its entries, then select an entry for its full card.`}));
 }
 $('menuBtn').addEventListener('click',()=>$('menu').showModal());
 
