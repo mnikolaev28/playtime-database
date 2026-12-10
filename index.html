@@ -211,7 +211,7 @@
     <div class="tabs" role="tablist" aria-labelledby="keyLabel" id="tabs">
       <button class="tab" role="tab" id="tab-emo" data-tab="emo" aria-selected="true" aria-controls="kpanel">Emotions</button>
       <button class="tab" role="tab" id="tab-pull" data-tab="pull" aria-selected="false" tabindex="-1" aria-controls="kpanel">Pull</button>
-      <button class="tab" role="tab" id="tab-who" data-tab="who" aria-selected="false" tabindex="-1" aria-controls="kpanel">Alone vs. Collective</button>
+      <button class="tab" role="tab" id="tab-who" data-tab="who" aria-selected="false" tabindex="-1" aria-controls="kpanel">Participation</button>
     </div>
     <div class="kpanel" id="kpanel" role="tabpanel" aria-labelledby="tab-emo"></div>
   </div>
@@ -741,7 +741,9 @@ function renderMenu(){
       el('p',{class:'def',text:'“Play is a state of being that people engage in for the sole purpose of the experience and the emotions it evokes, rather than the end result.'}),
       el('p',{class:'def',text:'Play at Northeastern grows as a voluntary, instinctual choice to explore and interact with our surroundings. It can be an individual or shared experience, initiated by desire, curiosity, challenge, instant gratification, chance, collection, urgency and visibility. And it results in positive feelings of joy, delight, contentment, curiosity, humor, or focus.”'})),
     el('h3',{text:'How to read the map'}),
-    el('p',{text:`Graphs ${entries.length} observations of Play at Northeastern University. Each container shape is representative of a pull to play: what drew people in and incentivized them to play? The containers hold all associated play entries, each displayed as a small box inside is one observation. The soft colored clouds laid over the containers are those emotions, so a cloud reaching across several containers shows which pulls led to the same feeling. Clouds sit behind the entries and can spill onto empty space. Use the key to highlight one emotion, pull or location. Select a container to open its entries, then select an entry for its full card.`}));
+    el('p',{text:`This database documents ${entries.length} observations of Play at Northeastern University. Here, play is visually defined by three categories: Emotion, Pull, and Participation.`}),
+    el('p',{text:'Play entries (displayed as a small box) are clustered into containers representative of a shared Pull to play: What drew the participants in and incentivized them to play? The soft colored clouds stretching across containers connect the different emotions evoked by play. A cloud reaching across several containers shows which pulls led to the same feeling. In this way, we visually represent the unique overlaps between the start and end results of play. The top-right corner of each entry features an indicator of whether this play was done individually or collectively.'}),
+    el('p',{text:'Use the key to highlight one Emotion, Pull or Participation. Select a container to open its associated entries, then select an entry to view its full card and information.'}));
 }
 $('menuBtn').addEventListener('click',()=>$('menu').showModal());
 
