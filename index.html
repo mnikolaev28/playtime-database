@@ -70,7 +70,7 @@
   .cg.dim .plabel{opacity:.3}
   .chip.dim{opacity:.22}
   .clouds{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
-  .cloud{position:absolute;left:0;top:0;pointer-events:none;mix-blend-mode:multiply;opacity:.85}
+  .cloud{position:absolute;left:0;top:0;pointer-events:none;mix-blend-mode:multiply;opacity:.6}
 
   /* categories bounce on hover (and keyboard focus) */
   @media(prefers-reduced-motion:no-preference){
@@ -99,6 +99,7 @@
   dialog{border:2px solid var(--ink);border-radius:14px;padding:0;background:var(--paper);color:var(--ink);
          width:min(960px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:hidden}
   dialog::backdrop{background:rgba(0,0,0,.5)}
+  #detail{border:6px solid var(--oc,var(--ink))}
   .sheet{position:relative;padding:24px;max-height:calc(100dvh - 24px);overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px;align-items:start}
   .x{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);display:flex;align-items:center;justify-content:center;padding:0}
   .x svg{width:18px;height:18px}
@@ -252,18 +253,16 @@ function parseCSV(text){
 /* ============ Vocabulary ============ */
 // Emotions = the clouds. color = cloud/swatch; ink = darker version for edges and bars.
 const EMO={
-  calm:{name:'Calm',color:'#A9E1A0',ink:'#2F7F39'},
-  focus:{name:'Focus',color:'#9EA6E3',ink:'#4350B8'},
-  joy:{name:'Joy',color:'#E6CB9C',ink:'#9A6A14'},
-  humor:{name:'Humor',color:'#E3A98B',ink:'#B8481C'},
-  awe:{name:'Awe',color:'#C99BF2',ink:'#7B2FC7'}
+  focus:{name:'Focus & contentment',color:'#118AB2',ink:'#118AB2'},
+  joy:{name:'Joy & delight',color:'#FFD166',ink:'#FFD166'},
+  humor:{name:'Humor',color:'#EF476F',ink:'#EF476F'},
+  awe:{name:'Awe & wonder',color:'#06D6A0',ink:'#06D6A0'}
 };
-const EMO_ORDER=['calm','focus','joy','humor','awe'];
+const EMO_ORDER=['focus','joy','humor','awe'];
 function emoOf(feeling){
   const s=(feeling||'').toLowerCase();
   if(/humor|silli/.test(s))return'humor';
-  if(/^calm/.test(s))return'calm';
-  if(/focus|presence/.test(s))return'focus';
+  if(/^calm|focus|presence|content/.test(s))return'focus'; // calm/content joins focus (blue = focus/contentment)
   if(/awe|wonder/.test(s))return'awe';
   return'joy'; // joy/delight, plus "Excitement" (row 9) and "Joy & Relief" (row 21)
 }
@@ -310,7 +309,7 @@ const SH={
   earned:{pack:[[.2,.1],[.8,.1],[.94,.35],[.5,.88],[.06,.35]],ar:.8,svg:`<path class="f" d="${HEART}"/>`},
   community:{pack:[[.22,.2],[.78,.2],[.9,.5],[.78,.8],[.22,.8],[.1,.5]],hit:CLOUD,ar:.8,svg:poly(CLOUD)}
 };
-SH.chance.hit=STAR; SH.earned.hit=[[.02,.3],[.15,.05],[.5,.2],[.85,.05],[.98,.3],[.5,.97]];
+SH.earned.cy=.42; SH.chance.hit=STAR; SH.earned.hit=[[.02,.3],[.15,.05],[.5,.2],[.85,.05],[.98,.3],[.5,.97]];
 const NS='http://www.w3.org/2000/svg';
 function svgEl(tag,attrs){const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs||{}))n.setAttribute(k,v);return n}
 function shapeSVG(key,cls){
@@ -406,6 +405,7 @@ function sizeItems(){
     const sh=SH[it.k]; let W,H;
     if(!it.list.length){W=H=Math.round(190*FS/14);it.slots=[]}
     else for(W=CW+24;;W+=8){H=Math.round(W*sh.ar);const s=packChips(it.list.length,W,H,sh.pack);if(s){it.slots=s;break}}
+    if(it.list.length===1)it.slots=[{x:(W-CW)/2,y:H*(sh.cy||.5)-CH/2}]; // lone entry sits in the middle of its shape
     it.W=W;it.H=H;
   }
 }
@@ -592,6 +592,41 @@ function closeZoom(){
 $('backBtn').addEventListener('click',closeZoom);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!document.querySelector('dialog[open]'))closeZoom(); });
 
+/* ============ Play-strategy icons (24x24 line icons; sparkle when the strategy isn't clear) ============ */
+const SICON={
+  brush:'<path d="M20 4l-9 9"/><path d="M11 13c-3-1-5 1-5 3 0 1.5-1 3-3 4 4 1.5 9 .5 9-3.5 0-1-.5-2.5-1-3.5z"/>',
+  bike:'<circle cx="6" cy="16" r="3.8"/><circle cx="18" cy="16" r="3.8"/><path d="M6 16l4-8h5l3 8M10 8l3.5 8M8.5 5H12"/>',
+  music:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  palette:'<path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 003-3c0-6-4-11-8-11z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="11" r="1"/>',
+  cards:'<rect x="4" y="7" width="11" height="14" rx="2"/><rect x="9" y="3" width="11" height="14" rx="2" transform="rotate(10 14.5 10)"/>',
+  hammer:'<rect x="12" y="3" width="9" height="5" rx="1" transform="rotate(45 16.5 5.5)"/><path d="M13 9L4 18l2 2 9-9"/>',
+  food:'<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>',
+  ball:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  screen:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  keyboard:'<rect x="2" y="7" width="20" height="11" rx="2"/><path d="M6 11h.01M10 11h.01M14 11h.01M18 11h.01M7 15h10"/>',
+  car:'<path d="M3 14l2-6h14l2 6v4H3z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="16.5" cy="18" r="1.8"/>',
+  plant:'<path d="M12 21v-9"/><path d="M12 12c-5 0-7-3-7-7 5 0 7 3 7 7zM12 14c4 0 6-2 6-6-4 0-6 2-6 6z"/>',
+  vr:'<rect x="2" y="8" width="20" height="9" rx="3"/><circle cx="8" cy="12.5" r="1.5"/><circle cx="16" cy="12.5" r="1.5"/>',
+  mountain:'<path d="M2 20l7-12 4 6 3-4 6 10z"/>',
+  motion:'<path d="M4 12h16M15 7l5 5-5 5M9 7l-5 5 5 5"/>',
+  shape:'<rect x="3" y="12" width="9" height="9"/><circle cx="16.5" cy="7.5" r="4.5"/>',
+  texture:'<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 14c3-3 6 3 9 0s6 3 9 0M3 20c3-3 6 3 9 0s6 3 9 0"/>',
+  orient:'<path d="M20 12a8 8 0 11-3-6.2M20 4v4h-4"/>',
+  sparkle:'<path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'
+};
+function strategyIcon(e){
+  const tool=(e.tool||'').toLowerCase(), pf=(e.playful||'').toLowerCase();
+  const T=[[/paint/,'brush'],[/\bbike\b|bicycle/,'bike'],[/card/,'cards'],[/hammer/,'hammer'],[/cheesecake|food|rice cake|\bpie\b|candy/,'food'],
+    [/ball|juggl/,'ball'],[/\bcar\b/,'car'],[/plant/,'plant'],[/\bvr\b|headset/,'vr'],[/keyboard/,'keyboard'],
+    [/phone|ipad|laptop|\btv\b|remote|screen/,'screen'],[/trail|hike/,'mountain']];
+  const P=[[/sound/,'music'],[/color/,'palette'],[/motion/,'motion'],[/shape/,'shape'],[/texture/,'texture'],[/taste/,'food'],[/orientation/,'orient']];
+  let key='sparkle';
+  for(const[r,k]of T)if(r.test(tool)){key=k;break}
+  if(key==='sparkle')for(const[r,k]of P)if(r.test(pf)){key=k;break}
+  const s=svgEl('svg',{viewBox:'0 0 24 24','aria-hidden':'true',focusable:'false',fill:'none',stroke:'#000','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round'});
+  s.innerHTML=SICON[key]; return s;
+}
+
 /* ============ Dialogs ============ */
 const closeIcon=()=>{const s=svgEl('svg',{viewBox:'0 0 20 20','aria-hidden':'true'});
   s.innerHTML='<path d="M3 3L17 17M17 3L3 17" stroke="#000" stroke-width="2.5" stroke-linecap="round" fill="none"/>';return s};
@@ -618,7 +653,7 @@ function openDetail(e){
     el('h2',{id:'dTitle',text:e.title}), el('p',{text:fmtDate(e.date)}), el('p',{class:'place',text:e.loc||''}));
   const emotionIcon=el('span',{class:'dot',style:`background:${EMO[e.emo].color}`,'aria-hidden':'true'});
   const pullIcon=el('span',{class:'ic'},shapeSVG(e.pull));
-  const stratIcon=el('span',{class:'ic'},(()=>{const s=svgEl('svg',{viewBox:'0 0 100 100','aria-hidden':'true'});s.innerHTML='<rect class="f" x="10" y="10" width="80" height="80"/>';return s})());
+  const stratIcon=el('span',{class:'ic'},strategyIcon(e));
   const strategyHead=[e.playful,e.tool&&`key tool: ${e.tool}`].filter(Boolean);
   const facts=el('div',{class:'facts'},
     el('div',{},el('h3',{text:'Emotion evoked'}),fact(emotionIcon,e.feeling||'Not recorded',e.feelingWhy)),
@@ -629,6 +664,7 @@ function openDetail(e){
   sheet.append(xButton($('detail')),
     el('div',{class:'col'},el('div',{class:'media'},media),el('div',{class:'desc'},el('h3',{text:'Description'}),el('p',{text:e.desc||'No description recorded.'}))),
     el('div',{class:'col'},head,facts));
+  $('detail').style.setProperty('--oc',EMO[e.emo].color);
   $('detail').showModal(); sheet.scrollTop=0;
 }
 
