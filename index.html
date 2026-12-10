@@ -68,8 +68,6 @@
   .who .d+.d{margin-left:-4px}
   .who .d.o{background:#fff}
   .chip .who{position:absolute;top:-6px;right:-6px}
-  .legend{position:absolute;right:16px;bottom:8px;z-index:6;display:flex;gap:16px;padding:2px 10px;background:rgba(255,255,255,.9);border-radius:6px;font-size:.875rem;pointer-events:none}
-  .legend .lg{display:inline-flex;align-items:center;gap:6px}
   span.cp.wl{display:flex;align-items:center;gap:6px}
   span.cp.wl svg{width:20px;height:20px;flex:none;overflow:visible}
   .plabel{position:absolute;left:-10%;right:-10%;top:100%;margin-top:6px;text-align:center;line-height:1.15;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 2px #fff}
@@ -100,6 +98,7 @@
   .zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:26px 22px;max-width:1300px;margin:0 auto}
   .card{position:relative;display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;align-items:start;text-align:left;min-height:150px;padding:10px;border:2px solid var(--ink);border-left-width:10px;border-radius:8px;background:var(--paper)}
   .badge{position:absolute;top:-17px;left:-17px;z-index:1;width:42px;height:42px;padding:7px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center}
+  .badge.ic .f{fill:var(--bc,#fff)}
   .card img,.card .ph{width:100px;height:100px;object-fit:cover;border-radius:4px;background:#eee;display:block}
   .ph{display:flex;align-items:center;justify-content:center;text-align:center;font-size:.85rem;color:var(--gray);padding:6px;border:1px dashed #777}
   .card .ct{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-weight:800;font-size:1.05rem;line-height:1.2;margin-bottom:3px}
@@ -210,7 +209,7 @@
     <div class="tabs" role="tablist" aria-labelledby="keyLabel" id="tabs">
       <button class="tab" role="tab" id="tab-emo" data-tab="emo" aria-selected="true" aria-controls="kpanel">Emotions</button>
       <button class="tab" role="tab" id="tab-pull" data-tab="pull" aria-selected="false" tabindex="-1" aria-controls="kpanel">Pull</button>
-      <button class="tab" role="tab" id="tab-loc" data-tab="loc" aria-selected="false" tabindex="-1" aria-controls="kpanel">Location</button>
+      <button class="tab" role="tab" id="tab-who" data-tab="who" aria-selected="false" tabindex="-1" aria-controls="kpanel">Alone vs. collective</button>
     </div>
     <div class="kpanel" id="kpanel" role="tabpanel" aria-labelledby="tab-emo"></div>
   </div>
@@ -221,11 +220,6 @@
   <div id="overview">
     <div class="scroller" id="scroller" role="region" aria-label="Map of play observations. Containers are the pull to play; colored clouds laid over them are the emotions.">
       <div class="canvas" id="canvas"></div>
-    </div>
-    <div class="legend" aria-hidden="true">
-      <span class="lg"><span class="who"><span class="d"></span></span>Alone</span>
-      <span class="lg"><span class="who"><span class="d"></span><span class="d"></span></span>With others</span>
-      <span class="lg"><span class="who"><span class="d"></span><span class="d o"></span></span>Both</span>
     </div>
   </div>
   <div id="zoom" hidden>
@@ -308,10 +302,6 @@ function pullOf(p){
   if(s.startsWith('urgen'))return'urgency'; if(s.startsWith('communit'))return'community';
   if(s.startsWith('earned'))return'earned'; return'instant';
 }
-// Location tab: each entry's free-text place sorted into three groups by hand (by row).
-const LOCS={home:'Home',campus:'Campus',off:'Off campus'};
-const LOC_BY_ROW={2:'home',3:'home',4:'campus',5:'campus',6:'home',7:'off',8:'home',9:'campus',10:'off',11:'off',12:'home',13:'home',14:'campus',15:'campus',16:'home',17:'campus',18:'home',19:'off',20:'campus',21:'home',22:'campus',23:'home',24:'off',25:'off',26:'campus',27:'campus',28:'campus',29:'home',30:'home',31:'campus',32:'campus',33:'home',34:'off',35:'off',36:'home',37:'campus',38:'home',39:'campus',40:'campus',41:'campus',42:'campus'};
-
 /* Shapes: unit-box polygons (0..1). "pack" is the convex area chips are placed in. */
 function ngon(n,cx,cy,rx,ry,rot){return Array.from({length:n},(_,i)=>{const a=rot+i*2*Math.PI/n;return[cx+rx*Math.cos(a),cy+ry*Math.sin(a)]})}
 const CLOUD=Array.from({length:140},(_,i)=>{const a=i*2*Math.PI/140,r=.38+.09*Math.cos(6*a);return[.5+r*Math.cos(a),.5+r*Math.sin(a)]});
@@ -363,7 +353,6 @@ function makeEntry(r){
     group:r.group, feeling:r.feeling, feelingWhy:r.feeling_why, emo:emoOf(r.feeling),
     pullText:r.pull, pullWhy:r.pull_why, pull:PULL_OVERRIDE[r.row]||pullOf(r.pull),
     playful:r.playful, playfulWhy:r.playful_why, tool:r.key_tool,
-    where:LOC_BY_ROW[+r.row]||'campus',
     trust:r.trust, trustWhy:r.trust_why,
     photo:r.photo, video:r.video, insight:(r.anything_else||'').trim()
   };
@@ -487,7 +476,7 @@ function layout(){
 
 /* ============ Highlight (from the key) ============ */
 let hl={type:null,val:null};
-const matches=e=>!hl.type||(hl.type==='emo'?e.emo===hl.val:hl.type==='pull'?e.pull===hl.val:e.where===hl.val);
+const matches=e=>!hl.type||(hl.type==='emo'?e.emo===hl.val:hl.type==='pull'?e.pull===hl.val:whoKind(e.group)===hl.val);
 
 /* ============ Render overview ============ */
 let canvasSize={w:0,h:0};
@@ -555,7 +544,7 @@ function applyHighlight(){
     c.classList.toggle('dim',!!hl.type&&!it.list.some(matches)&&!(hl.type==='pull'&&hl.val===it.k));
   });
   const n=entries.filter(matches).length;
-  const label=hl.type==='emo'?EMO[hl.val].name:hl.type==='pull'?PULLS[hl.val].name:hl.type==='loc'?LOCS[hl.val]:'';
+  const label=hl.type==='emo'?EMO[hl.val].name:hl.type==='pull'?PULLS[hl.val].name:hl.type==='who'?WHO_NAME[hl.val]:'';
   $('filterNote').textContent=hl.type?`Showing ${plural(n,'observation','observations')}: ${label}. Select it again to clear.`:'';
   document.querySelectorAll('.mcard').forEach(c=>{const m=matches(byRow.get(c.dataset.row));c.classList.toggle('hit',!!hl.type&&m);c.classList.toggle('dim',!!hl.type&&!m)});
   document.querySelectorAll('.mgbtn').forEach(b=>{
@@ -577,7 +566,7 @@ function renderKey(){
   };
   if(tab==='emo')for(const k of EMO_ORDER)p.append(mk('emo',k,el('span',{class:'sw',style:`background:${EMO[k].color}`}),EMO[k].name,entries.filter(e=>e.emo===k).length));
   if(tab==='pull')for(const it of items)p.append(mk('pull',it.k,el('span',{class:'ic'},shapeSVG(it.k)),PULLS[it.k].name,it.list.length));
-  if(tab==='loc')for(const k of Object.keys(LOCS))p.append(mk('loc',k,null,LOCS[k],entries.filter(e=>e.where===k).length));
+  if(tab==='who')for(const k of ['solo','group','mixed'])p.append(mk('who',k,el('span',{class:'who'},dotsFor(k)),WHO_NAME[k],entries.filter(e=>whoKind(e.group)===k).length));
 }
 const tabBtns=[...document.querySelectorAll('.tab')];
 function selectTab(t,focus){
@@ -598,7 +587,7 @@ function entryCard(e){
   const media=e.photo?el('img',{src:e.photo,alt:'',loading:'lazy'}):el('span',{class:'ph',text:'No photo'});
   const b=el('button',{class:'card',type:'button','aria-haspopup':'dialog',style:`border-left-color:${EMO[e.emo].ink}`},media,
     el('span',{},el('span',{class:'ct',text:e.title}),el('span',{class:'cd',text:e.desc||'No description recorded.'}),el('span',{class:'cp',text:'Emotion: '+EMO[e.emo].name}),whyLine(e)));
-  b.append(el('span',{class:'badge ic','aria-hidden':'true'},shapeSVG(e.pull)));
+  b.append(el('span',{class:'badge ic','aria-hidden':'true',style:`--bc:${EMO[e.emo].color}`},shapeSVG(e.pull)));
   b.addEventListener('click',()=>openDetail(e));
   return b;
 }
@@ -667,11 +656,13 @@ function mkIcon(key){
 /* ============ Alone vs. with others: dots on the map, person icons in the cards ============ */
 const whoKind=g=>g==='Individual'?'solo':g==='Communal'?'group':'mixed';
 const whoLabel=g=>({solo:'Alone',group:'With others',mixed:'Alone & with others'})[whoKind(g)];
-function whoDots(e){
-  const k=whoKind(e.group), w=el('span',{class:'who','aria-hidden':'true'},el('span',{class:'d'}));
-  if(k!=='solo')w.append(el('span',{class:'d'+(k==='mixed'?' o':'')}));
-  return w;
+const WHO_NAME={solo:'Alone',group:'With others',mixed:'Both'};
+function dotsFor(k){
+  const d=[el('span',{class:'d'})];
+  if(k!=='solo')d.push(el('span',{class:'d'+(k==='mixed'?' o':'')}));
+  return d;
 }
+const whoDots=e=>el('span',{class:'who','aria-hidden':'true'},dotsFor(whoKind(e.group)));
 function whoIcon(g){
   const k=whoKind(g), s=svgEl('svg',{viewBox:'0 0 24 24','aria-hidden':'true',focusable:'false',fill:'none',stroke:'#000','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round'});
   const f=k==='mixed'?' fill="#000"':'';
