@@ -100,7 +100,7 @@
   .zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:26px 22px;max-width:1300px;margin:0 auto}
   .card{position:relative;display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;align-items:start;text-align:left;min-height:150px;padding:10px;border:2px solid var(--ink);border-left-width:10px;border-radius:8px;background:var(--paper)}
   .badge{position:absolute;top:-17px;left:-17px;z-index:1;width:42px;height:42px;padding:7px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center}
-  .badge.ic .f{fill:var(--bc,#fff)}
+  .badge.ic .f{fill:var(--bc,#fff);stroke:none}
   .card img,.card .ph{width:100px;height:100px;object-fit:cover;border-radius:4px;background:#eee;display:block}
   .ph{display:flex;align-items:center;justify-content:center;text-align:center;font-size:.85rem;color:var(--gray);padding:6px;border:1px dashed #777}
   .card .ct{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-weight:800;font-size:1.05rem;line-height:1.2;margin-bottom:3px}
@@ -326,6 +326,18 @@ function shapeSVG(key,cls){
   s.innerHTML=SH[key].svg; return s;
 }
 
+/* badge icon: viewBox centred on the shape's own bounds (triangle nudged toward its centroid) */
+function badgeSVG(key){
+  const s=shapeSVG(key); let xs=[],ys=[];
+  if(key==='earned'){xs=[2,98];ys=[4,94]}
+  else (SH[key].svg.match(/points="([^"]+)"/)[1].trim().split(/\s+/)).forEach(q=>{const[a,b]=q.split(',').map(Number);xs.push(a);ys.push(b)});
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const cx=(x0+x1)/2; let cy=(y0+y1)/2; if(key==='challenge')cy+=(y1-y0)*.07;
+  const side=Math.max(x1-x0,y1-y0)+2;
+  s.setAttribute('viewBox',`${(cx-side/2).toFixed(1)} ${(cy-side/2).toFixed(1)} ${side.toFixed(1)} ${side.toFixed(1)}`);
+  return s;
+}
+
 /* ============ Helpers ============ */
 function el(tag,attrs,...kids){
   const n=document.createElement(tag);
@@ -346,11 +358,12 @@ const plural=(n,a,b)=>`${n} ${n===1?a:b}`;
 /* ============ Build entries ============ */
 let entries=[];
 const TITLE_OVERRIDE={'9':'Thrifting on Campus','23':'Rice Cake Tower'}; // rows with no activity name in the data
+const cap=t=>t.replace(/^(\W*)([a-z])/,(m,a,b)=>a+b.toUpperCase());
 const TITLE_RENAME={'35':'Watching Football Game'}; // display-name edit; CSV untouched
 function makeEntry(r){
   const title=TITLE_RENAME[r.row]||(r.activity||'').trim()||TITLE_OVERRIDE[r.row]||'';
   return {
-    row:r.row, title:title||`Untitled observation (row ${r.row})`,
+    row:r.row, title:cap(title)||`Untitled observation (row ${r.row})`,
     date:r.date, loc:r.location, desc:(r.description||'').trim(),
     group:r.group, feeling:r.feeling, feelingWhy:r.feeling_why, emo:emoOf(r.feeling),
     pullText:r.pull, pullWhy:r.pull_why, pull:PULL_OVERRIDE[r.row]||pullOf(r.pull),
@@ -589,7 +602,7 @@ function entryCard(e){
   const media=e.photo?el('img',{src:e.photo,alt:'',loading:'lazy'}):el('span',{class:'ph',text:'No photo'});
   const b=el('button',{class:'card',type:'button','aria-haspopup':'dialog',style:`border-left-color:${EMO[e.emo].ink}`},media,
     el('span',{},el('span',{class:'ct',text:e.title}),el('span',{class:'cd',text:e.desc||'No description recorded.'}),el('span',{class:'cp',text:'Emotion: '+EMO[e.emo].name}),whyLine(e)));
-  b.append(el('span',{class:'badge ic','aria-hidden':'true',style:`--bc:${EMO[e.emo].color}`},shapeSVG(e.pull)));
+  b.append(el('span',{class:'badge ic','aria-hidden':'true',style:`--bc:${EMO[e.emo].color}`},badgeSVG(e.pull)));
   b.addEventListener('click',()=>openDetail(e));
   return b;
 }
