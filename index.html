@@ -9,13 +9,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#000; --paper:#fff; --gray:#595959; --line:#d6d6d6; --bar:#e0e0e0; --thumb:#E3A98B;
+    --ink:#000; --paper:#fff; --gray:#595959; --line:#d6d6d6; --bar:#e0e0e0; --red:#D7263D; --redDark:#9E1226;
     --font:"Albert Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   }
   *{box-sizing:border-box}
   html,body{height:100%}
   body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.4;
-       height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+       height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
   button,select,input{font:inherit;color:inherit}
   button{cursor:pointer}
   :focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 5px var(--paper)}
@@ -23,8 +23,11 @@
 
   /* ---------- header + key ---------- */
   header{background:var(--paper)}
-  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--bar)}
-  h1{min-width:0;margin:0;font-size:1.25rem;font-weight:800;letter-spacing:.02em}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--red)}
+  h1{min-width:0;margin:0;font-size:1.35rem;font-weight:800;letter-spacing:.02em;color:#fff}
+  .btn.pill{border:0;background:#fff;color:var(--redDark);padding:0 20px;font-weight:800;font-size:1rem;letter-spacing:.01em;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .btn.pill:active{transform:translateY(1px);box-shadow:none}
+  .bar :focus-visible{outline-color:#fff;box-shadow:0 0 0 5px var(--redDark)}
   .btn{white-space:nowrap;flex:none;min-height:44px;min-width:44px;padding:0 14px;border:2px solid var(--ink);border-radius:22px;background:var(--paper);font-weight:700;display:inline-flex;align-items:center;gap:8px}
   .key{padding:8px 16px 4px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 20px}
   .key[hidden]{display:none}
@@ -41,46 +44,40 @@
   .ic svg{width:100%;height:100%;overflow:visible}
   .ic .f{fill:none;stroke:var(--ink);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
   .ic .f.none{stroke-dasharray:4 3}
-  #filterNote{flex:1 1 100%;font-size:.95rem;color:var(--gray);min-height:1.4em}
+  #filterNote{position:absolute;left:16px;bottom:8px;z-index:6;max-width:calc(100% - 32px);padding:2px 8px;background:rgba(255,255,255,.9);border-radius:6px;font-size:.95rem;color:var(--ink);pointer-events:none}
+  #filterNote:empty{display:none}
 
   /* ---------- overview ---------- */
   main{position:relative;min-height:0}
   #overview{position:absolute;inset:0}
-  .scroller{position:absolute;inset:0;overflow:auto;scrollbar-width:none}
-  .scroller::-webkit-scrollbar{display:none}
-  .canvas{position:relative;isolation:isolate}
-  .pc{position:absolute;border:0;background:none;padding:0;pointer-events:none;cursor:pointer;text-align:left}
+  .scroller{position:absolute;inset:0;overflow:hidden}
+  .canvas{position:absolute;transform-origin:0 0;isolation:isolate;--fs:14px}
+  .pc{position:absolute;z-index:1;border:0;background:none;padding:0;pointer-events:none;cursor:pointer;text-align:left}
   .pc.static{cursor:default}
   .pc>*{pointer-events:auto}
   .pc .shape{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .pc .shape .f{fill:#fff;stroke:#000;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-  .pc .shape .f.none{stroke-dasharray:7 6;stroke-width:2.5}
   .pc.static .shape .f{stroke-width:3}
-  .chip{position:absolute;display:flex;align-items:center;padding:1px 6px 1px 7px;background:rgba(255,255,255,.82);border:1.5px solid #000;border-left-width:8px;border-radius:5px;overflow:hidden;font-size:14px;line-height:1.1;font-weight:500;text-align:left;transition:opacity .15s}
+  .cgs{position:absolute;inset:0;z-index:5;pointer-events:none}
+  .cg{position:absolute;pointer-events:none}
+  .chip{position:absolute;display:flex;align-items:center;padding:1px 5px 1px 6px;background:rgba(255,255,255,.94);border:1.5px solid #000;border-left-width:7px;border-radius:5px;overflow:hidden;font-size:var(--fs);line-height:1.12;font-weight:500;text-align:left;transition:opacity .15s}
   .chip span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
-  .plabel{position:absolute;left:0;right:0;top:100%;margin-top:6px;text-align:center;line-height:1.2;pointer-events:none!important}
-  .plabel b{display:block;font-size:1.1rem;font-weight:800}
-  .plabel small{font-size:.9rem;color:var(--gray)}
-  .pc,.chip{transition:opacity .15s}
+  .plabel{position:absolute;left:-10%;right:-10%;top:100%;margin-top:6px;text-align:center;line-height:1.15;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 2px #fff}
+  .plabel b{display:block;font-size:calc(var(--fs)*1.2);font-weight:800}
+  .plabel small{font-size:max(11px,calc(var(--fs)*.95));color:#333}
+  .pc,.cg .plabel{transition:opacity .15s}
   .pc.dim{opacity:.3}
+  .cg.dim .plabel{opacity:.3}
   .chip.dim{opacity:.22}
   .clouds{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
   .cloud{position:absolute;left:0;top:0;pointer-events:none;mix-blend-mode:multiply;opacity:.85}
 
   /* categories bounce on hover (and keyboard focus) */
   @media(prefers-reduced-motion:no-preference){
-    .pc{transition:transform .45s cubic-bezier(.34,1.9,.5,1),opacity .15s}
-    .pc:not(.static):hover,.pc:not(.static):focus-visible{transform:translateY(-14px) scale(1.03)}
+    .pc,.cg{transition:transform .45s cubic-bezier(.34,1.9,.5,1),opacity .15s}
+    .pc.lift,.cg.lift{transform:translateY(-12px) scale(1.03)}
     .pc:not(.static)::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:auto}
   }
-  .axis{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:4px 16px 8px}
-  .axis[hidden]{display:none}
-  .axis span{font-weight:700;font-size:.95rem}
-  input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;margin:0;width:100%;height:44px}
-  input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--bar)}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:var(--thumb);margin-top:-11px;border:2px solid var(--ink);transition:background .25s}
-  input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:var(--bar)}
-  input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--thumb);border:2px solid var(--ink)}
 
   /* ---------- zoomed container: the expanding cards ---------- */
   #zoom{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper)}
@@ -136,7 +133,6 @@
     h1{font-size:1.05rem}
     .bar{padding:8px 12px}
     .key{padding:6px 12px 2px}
-    .axis{padding:2px 12px 6px;gap:8px}
   }
   .notice{padding:24px;max-width:48ch}
   @media(prefers-reduced-motion:no-preference){
@@ -150,8 +146,9 @@
     html,body{height:auto}
     body{display:block;height:auto;overflow:visible}
     main{position:static}
-    #overview,#zoom,#axis{display:none!important}
-    #filterNote{color:var(--ink);font-size:1rem}
+    #overview,#zoom{display:none!important}
+    #filterNote{position:static;display:block;padding:6px 16px 0;background:none;font-size:1rem}
+    #filterNote:empty{display:none}
     .mobile{display:block;padding:8px 16px 48px}
     .mgroup{margin-bottom:14px}
     .mgbtn{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center;width:100%;min-height:64px;padding:10px 12px;text-align:left;border:2px solid var(--ink);border-radius:16px;background:var(--paper)}
@@ -190,7 +187,7 @@
 <header>
   <div class="bar">
     <h1>Play at Northeastern</h1>
-    <button class="btn" id="menuBtn" aria-haspopup="dialog">What is play? <span aria-hidden="true">&#9776;</span></button>
+    <button class="btn pill" id="menuBtn" aria-haspopup="dialog">What is play?</button>
   </div>
   <div class="key" id="keyRow">
     <span class="keylabel" id="keyLabel">Key</span>
@@ -200,13 +197,13 @@
       <button class="tab" role="tab" id="tab-loc" data-tab="loc" aria-selected="false" tabindex="-1" aria-controls="kpanel">Location</button>
     </div>
     <div class="kpanel" id="kpanel" role="tabpanel" aria-labelledby="tab-emo"></div>
-    <div id="filterNote" aria-live="polite"></div>
   </div>
 </header>
 
 <main>
+  <div id="filterNote" aria-live="polite"></div>
   <div id="overview">
-    <div class="scroller" id="scroller" tabindex="0" role="region" aria-label="Map of play observations. Containers are the pull to play; colored clouds are the emotions. Scroll sideways.">
+    <div class="scroller" id="scroller" role="region" aria-label="Map of play observations. Containers are the pull to play; colored clouds laid over them are the emotions.">
       <div class="canvas" id="canvas"></div>
     </div>
   </div>
@@ -223,16 +220,10 @@
   <div id="mobile" class="mobile"></div>
 </main>
 
-<div class="axis" id="axis">
-  <span>Start</span>
-  <input type="range" id="hslider" min="0" max="0" value="0" aria-label="Move sideways across the map. The thumb takes the color of the strongest emotion in view.">
-  <span>End</span>
-</div>
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <filter id="goo" filterUnits="userSpaceOnUse" x="-100" y="-100" width="4000" height="2000" color-interpolation-filters="sRGB">
-      <feGaussianBlur stdDeviation="15"/>
+      <feGaussianBlur id="gooBlur" stdDeviation="15"/>
       <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/>
     </filter>
   </defs>
@@ -286,16 +277,18 @@ const PULLS={
   instant:{name:'Instant gratification'},
   earned:{name:'Earned gratification'},
   community:{name:'Community'},
-  none:{name:'No pull recorded'}
 };
 // Left-to-right order and top/bottom lane follow the sketch.
-const PLAN=[['chance','B'],['urgency','T'],['challenge','B'],['visibility','T'],['curiosity','B'],['instant','T'],['earned','B'],['community','T'],['none','B']];
+// Approximate centre of each container in the sketch (0..1 across, 0..1 down); the layout keeps this arrangement.
+const SPOT={chance:[.08,.70],urgency:[.16,.25],challenge:[.31,.53],visibility:[.43,.21],curiosity:[.52,.70],instant:[.67,.19],earned:[.76,.66],community:[.91,.23]};
+const PLAN=Object.keys(SPOT);
+const PULL_OVERRIDE={'15':'instant'}; // the one entry with no pull recorded is filed under instant gratification
 function pullOf(p){
   const s=(p||'').toLowerCase();
   if(s.startsWith('curios'))return'curiosity'; if(s.startsWith('challenge'))return'challenge';
   if(s.startsWith('instant'))return'instant'; if(s.startsWith('visib'))return'visibility';
   if(s.startsWith('urgen'))return'urgency'; if(s.startsWith('communit'))return'community';
-  if(s.startsWith('earned'))return'earned'; if(s.startsWith('chance'))return'chance'; return'none';
+  if(s.startsWith('earned'))return'earned'; if(s.startsWith('chance'))return'chance'; return'instant';
 }
 // Location tab: each entry's free-text place sorted into three groups by hand (by row).
 const LOCS={home:'Home',campus:'Campus',off:'Off campus'};
@@ -309,15 +302,15 @@ const HEART='M50 94C10 64 2 42 2 28C2 12 14 4 28 4C38 4 46 10 50 18C54 10 62 4 7
 const poly=pts=>`<polygon class="f" points="${pts.map(p=>(p[0]*100).toFixed(1)+','+(p[1]*100).toFixed(1)).join(' ')}"/>`;
 const SH={
   chance:{svg:poly(STAR),ar:1,fixed:230},
-  urgency:{pack:[[.5,.02],[.98,.38],[.82,.98],[.18,.98],[.02,.38]],ar:1,svg:poly([[.5,.02],[.98,.38],[.82,.98],[.18,.98],[.02,.38]])},
-  challenge:{pack:[[.5,.02],[.98,.98],[.02,.98]],ar:.92,svg:poly([[.5,.02],[.98,.98],[.02,.98]])},
-  visibility:{pack:[[.5,.02],[.98,.5],[.5,.98],[.02,.5]],ar:1.1,svg:poly([[.5,.02],[.98,.5],[.5,.98],[.02,.5]])},
-  curiosity:{pack:[[.5,.02],[.98,.26],[.98,.74],[.5,.98],[.02,.74],[.02,.26]],ar:.92,svg:poly([[.5,.02],[.98,.26],[.98,.74],[.5,.98],[.02,.74],[.02,.26]])},
-  instant:{pack:[[.02,.03],[.98,.03],[.98,.97],[.02,.97]],ar:.6,svg:poly([[.02,.03],[.98,.03],[.98,.97],[.02,.97]])},
-  earned:{pack:[[.2,.1],[.8,.1],[.94,.35],[.5,.88],[.06,.35]],ar:.9,svg:`<path class="f" d="${HEART}"/>`},
-  community:{pack:[[.22,.2],[.78,.2],[.9,.5],[.78,.8],[.22,.8],[.1,.5]],ar:.9,svg:poly(CLOUD)},
-  none:{pack:[[.02,.03],[.98,.03],[.98,.97],[.02,.97]],ar:.5,svg:'<polygon class="f none" points="2,3 98,3 98,97 2,97"/>'}
+  urgency:{pack:[[.5,.02],[.98,.38],[.82,.98],[.18,.98],[.02,.38]],ar:.85,svg:poly([[.5,.02],[.98,.38],[.82,.98],[.18,.98],[.02,.38]])},
+  challenge:{pack:[[.5,.02],[.98,.98],[.02,.98]],ar:.72,svg:poly([[.5,.02],[.98,.98],[.02,.98]])},
+  visibility:{pack:[[.5,.02],[.98,.5],[.5,.98],[.02,.5]],ar:.85,svg:poly([[.5,.02],[.98,.5],[.5,.98],[.02,.5]])},
+  curiosity:{pack:[[.5,.02],[.98,.26],[.98,.74],[.5,.98],[.02,.74],[.02,.26]],ar:.68,svg:poly([[.5,.02],[.98,.26],[.98,.74],[.5,.98],[.02,.74],[.02,.26]])},
+  instant:{pack:[[.02,.03],[.98,.03],[.98,.97],[.02,.97]],ar:.5,svg:poly([[.02,.03],[.98,.03],[.98,.97],[.02,.97]])},
+  earned:{pack:[[.2,.1],[.8,.1],[.94,.35],[.5,.88],[.06,.35]],ar:.8,svg:`<path class="f" d="${HEART}"/>`},
+  community:{pack:[[.22,.2],[.78,.2],[.9,.5],[.78,.8],[.22,.8],[.1,.5]],hit:CLOUD,ar:.8,svg:poly(CLOUD)}
 };
+SH.chance.hit=STAR; SH.earned.hit=[[.02,.3],[.15,.05],[.5,.2],[.85,.05],[.98,.3],[.5,.97]];
 const NS='http://www.w3.org/2000/svg';
 function svgEl(tag,attrs){const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs||{}))n.setAttribute(k,v);return n}
 function shapeSVG(key,cls){
@@ -352,7 +345,7 @@ function makeEntry(r){
     row:r.row, title:title||`Untitled observation (row ${r.row})`,
     date:r.date, loc:r.location, desc:(r.description||'').trim(),
     group:r.group, feeling:r.feeling, feelingWhy:r.feeling_why, emo:emoOf(r.feeling),
-    pullText:r.pull, pullWhy:r.pull_why, pull:pullOf(r.pull),
+    pullText:r.pull, pullWhy:r.pull_why, pull:PULL_OVERRIDE[r.row]||pullOf(r.pull),
     playful:r.playful, playfulWhy:r.playful_why, tool:r.key_tool,
     where:LOC_BY_ROW[+r.row]||'campus',
     photo:r.photo, video:r.video, insight:(r.anything_else||'').trim()
@@ -363,8 +356,9 @@ function pullHint(k){ // the "(Can I?)" wording comes from the data itself
   return '';
 }
 
-/* ============ Layout: containers (pull) with chips (entries) ============ */
-const CW=136,CH=38,GAP=6;
+/* ============ Layout: containers (pull) packed close together like the sketch, sized to fit the screen ============ */
+let FS=14,CW=136,CH=38;const GAP=6;
+function setChip(fs){FS=fs;CW=Math.round(fs*9.7);CH=Math.round(fs*2.25+6)}
 function chord(pts,y){
   const xs=[];
   for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];
@@ -373,7 +367,7 @@ function chord(pts,y){
 }
 function rowSpan(pts,y){
   const a=chord(pts,y),b=chord(pts,y+CH); if(!a||!b)return null;
-  const l=Math.max(a[0],b[0])+10,r=Math.min(a[1],b[1])-10; return r-l>=CW?[l,r]:null;
+  const l=Math.max(a[0],b[0])+8,r=Math.min(a[1],b[1])-8; return r-l>=CW?[l,r]:null;
 }
 function packChips(n,W,H,unit){
   const pts=unit.map(p=>({x:p[0]*W,y:p[1]*H}));
@@ -385,7 +379,6 @@ function packChips(n,W,H,unit){
     rows.push({y,k}); left-=k; y+=CH+GAP;
   }
   if(left>0)return null;
-  // centre the block vertically where the shape still allows it
   const last=rows[rows.length-1], shift=Math.floor((H*.96-(last.y+CH))/2);
   if(shift>0&&rows.every(r=>{const sp=rowSpan(pts,r.y+shift);return sp&&Math.floor((sp[1]-sp[0]+GAP)/(CW+GAP))>=r.k}))rows.forEach(r=>r.y+=shift);
   const slots=[];
@@ -395,32 +388,69 @@ function packChips(n,W,H,unit){
   }
   return slots;
 }
-let items=[], chipPts=[];
-function layout(){
-  const by={}; entries.forEach(e=>(by[e.pull]=by[e.pull]||[]).push(e));
-  items=PLAN.map(([k,lane])=>{
-    const sh=SH[k], list=(by[k]||[]).slice().sort((a,b)=>EMO_ORDER.indexOf(a.emo)-EMO_ORDER.indexOf(b.emo)||a.row-b.row);
-    let W,H,slots=[];
-    if(!list.length){W=H=sh.fixed||200; if(k!=='chance'){W=200;H=100}}
-    else{
-      for(W=CW+30;;W+=10){H=Math.round(W*sh.ar);slots=packChips(list.length,W,H,sh.pack);if(slots)break}
-    }
-    return {k,lane,list,W,H,slots,x:0,y:0};
-  });
-  const LAB=58, P=28;
-  const topMax=Math.max(...items.filter(i=>i.lane==='T').map(i=>i.H)), botMax=Math.max(...items.filter(i=>i.lane==='B').map(i=>i.H));
-  const botY0=P+topMax+LAB;
-  let prev=null,prev2=null;
-  for(const it of items){
-    let x=P;
-    if(prev)x=Math.max(prev.x+prev.W-.28*Math.min(prev.W,it.W), prev2?prev2.x+prev2.W+34:0);
-    it.x=x; it.y=it.lane==='T'?P+(topMax-it.H)/2:botY0+(botMax-it.H)/2;
-    prev2=prev; prev=it;
+function inPoly(px,py,pts){
+  let c=false;
+  for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+    const a=pts[i],b=pts[j];
+    if((a[1]>py)!==(b[1]>py)&&px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0])c=!c;
   }
-  const w=Math.max(...items.map(i=>i.x+i.W))+P, h=botY0+botMax+LAB+P;
+  return c;
+}
+let items=[], chipPts=[], avail={w:0,h:0}, lastKey=null;
+function buildItems(){
+  const by={}; entries.forEach(e=>(by[e.pull]=by[e.pull]||[]).push(e));
+  items=PLAN.map(k=>({k,list:(by[k]||[]).slice().sort((a,b)=>EMO_ORDER.indexOf(a.emo)-EMO_ORDER.indexOf(b.emo)||a.row-b.row),W:0,H:0,slots:[],x:0,y:0}));
+}
+function sizeItems(){
+  for(const it of items){
+    const sh=SH[it.k]; let W,H;
+    if(!it.list.length){W=H=Math.round(190*FS/14);it.slots=[]}
+    else for(W=CW+24;;W+=8){H=Math.round(W*sh.ar);const s=packChips(it.list.length,W,H,sh.pack);if(s){it.slots=s;break}}
+    it.W=W;it.H=H;
+  }
+}
+const LABH=40;
+const chipRects=it=>it.slots.map(s=>[it.x+s.x,it.y+s.y,CW,CH]);
+const labelRect=it=>[it.x,it.y+it.H+2,it.W,LABH];
+const rectsOverlap=(a,b,m)=>a[0]<b[0]+b[2]+m&&b[0]<a[0]+a[2]+m&&a[1]<b[1]+b[3]+m&&b[1]<a[1]+a[3]+m;
+const hitPoly=it=>(SH[it.k].hit||SH[it.k].pack).map(p=>[it.x+p[0]*it.W,it.y+p[1]*it.H]);
+function chipInShape(rects,poly){
+  return rects.some(r=>[[r[0],r[1]],[r[0]+r[2],r[1]],[r[0],r[1]+r[3]],[r[0]+r[2],r[1]+r[3]],[r[0]+r[2]/2,r[1]+r[3]/2]].some(c=>inPoly(c[0],c[1],poly)));
+}
+function conflict(a,b){
+  const ca=chipRects(a),cb=chipRects(b),la=labelRect(a),lb=labelRect(b);
+  for(const r of ca){for(const q of cb)if(rectsOverlap(r,q,5))return true; if(rectsOverlap(r,lb,2))return true}
+  for(const q of cb)if(rectsOverlap(q,la,2))return true;
+  return chipInShape(ca,hitPoly(b))||chipInShape(cb,hitPoly(a));
+}
+function tryLayout(aw,ah){
+  sizeItems();
+  items.forEach((it,i)=>{const s=SPOT[it.k];
+    it.x=aw/2+(s[0]-.5)*aw*.9-it.W/2+i*.01; it.y=ah/2+(s[1]-.5)*ah*.45-it.H/2});
+  for(let iter=0;iter<900;iter++){
+    let moved=false;
+    for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+      const a=items[i],b=items[j];
+      if(!conflict(a,b))continue;
+      let dx=(b.x+b.W/2)-(a.x+a.W/2), dy=(b.y+b.H/2)-(a.y+a.H/2); const d=Math.hypot(dx,dy)||1;
+      dx/=d;dy=dy/d*.35; a.x-=dx*2;a.y-=dy*2;b.x+=dx*2;b.y+=dy*2; moved=true;
+    }
+    if(!moved)break;
+  }
+  const minX=Math.min(...items.map(i=>i.x)), maxX=Math.max(...items.map(i=>i.x+i.W));
+  const minY=Math.min(...items.map(i=>i.y)), maxY=Math.max(...items.map(i=>i.y+i.H+LABH));
+  const PAD=16;
+  items.forEach(i=>{i.x+=PAD-minX;i.y+=PAD-minY});
+  return {w:maxX-minX+2*PAD,h:maxY-minY+2*PAD};
+}
+function layout(){
+  const sc=$('scroller'); avail={w:sc.clientWidth,h:sc.clientHeight};
+  let res;
+  for(let fs=14;fs>=11;fs-=.5){ setChip(fs); res=tryLayout(avail.w,avail.h); if(res.w<=avail.w&&res.h<=avail.h)break; }
+  res.k=Math.min(1,avail.w/res.w,avail.h/res.h);
   chipPts=[];
   for(const it of items)it.list.forEach((e,i)=>{const s=it.slots[i];chipPts.push({e,it,x:it.x+s.x+CW/2,y:it.y+s.y+CH/2})});
-  return {w,h};
+  return res;
 }
 
 /* ============ Highlight (from the key) ============ */
@@ -430,35 +460,50 @@ const matches=e=>!hl.type||(hl.type==='emo'?e.emo===hl.val:hl.type==='pull'?e.pu
 /* ============ Render overview ============ */
 let canvasSize={w:0,h:0};
 function renderOverview(){
+  const sc=$('scroller'); if(!entries.length||!sc.clientWidth||!sc.clientHeight)return;
   const canvas=$('canvas'); canvas.textContent='';
   canvasSize=layout();
-  canvas.style.width=canvasSize.w+'px'; canvas.style.height=canvasSize.h+'px';
+  Object.assign(canvas.style,{width:canvasSize.w+'px',height:canvasSize.h+'px',transform:`scale(${canvasSize.k})`,
+    left:(avail.w-canvasSize.w*canvasSize.k)/2+'px',top:(avail.h-canvasSize.h*canvasSize.k)/2+'px'});
+  canvas.style.setProperty('--fs',FS+'px');
+  const front=el('div',{class:'cgs','aria-hidden':'true'});
   for(const it of items){
     const n=it.list.length, pn=PULLS[it.k].name;
-    const tag=n?'button':'div';
-    const box=el(tag,{class:'pc'+(n?'':' static'),'data-p':it.k,style:`left:${it.x}px;top:${it.y}px;width:${it.W}px;height:${it.H}px`,
+    const pos=`left:${it.x}px;top:${it.y}px;width:${it.W}px;height:${it.H}px`;
+    const box=el(n?'button':'div',{class:'pc'+(n?'':' static'),'data-p':it.k,style:pos,
       type:n?'button':false,'aria-label':n?`${pn}, ${plural(n,'entry','entries')}. Open to see entries.`:false,'aria-hidden':n?false:'true'});
     box.append(shapeSVG(it.k,'shape'));
+    const cg=el('div',{class:'cg','data-p':it.k,style:pos});
     it.list.forEach((e,i)=>{
       const s=it.slots[i];
-      box.append(el('span',{class:'chip','data-row':e.row,'aria-hidden':'true',style:`left:${s.x}px;top:${s.y}px;width:${CW}px;height:${CH}px;border-left-color:${EMO[e.emo].ink}`},el('span',{text:e.title})));
+      cg.append(el('span',{class:'chip','data-row':e.row,style:`left:${s.x}px;top:${s.y}px;width:${CW}px;height:${CH}px;border-left-color:${EMO[e.emo].ink}`},el('span',{text:e.title})));
     });
-    box.append(el('span',{class:'plabel'},el('b',{text:pn}),el('small',{text:n?plural(n,'entry','entries'):'no entries recorded'})));
-    if(n)box.addEventListener('click',()=>openZoom(it,box));
-    canvas.append(box);
+    cg.append(el('span',{class:'plabel'},el('b',{text:pn}),el('small',{text:n?plural(n,'entry','entries'):'no entries recorded'})));
+    if(n){
+      const lift=on=>canvas.querySelectorAll(`[data-p="${it.k}"]`).forEach(x=>x.classList.toggle('lift',on));
+      box.addEventListener('click',()=>openZoom(it));
+      box.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')lift(true)});
+      box.addEventListener('pointerleave',()=>lift(false));
+      box.addEventListener('focus',()=>lift(true));
+      box.addEventListener('blur',()=>lift(false));
+    }
+    canvas.append(box); front.append(cg);
   }
   canvas.append(el('div',{class:'clouds',id:'clouds','aria-hidden':'true',style:`width:${canvasSize.w}px;height:${canvasSize.h}px`}));
+  canvas.append(front);
   const f=$('goo'); f.setAttribute('width',canvasSize.w+200); f.setAttribute('height',canvasSize.h+200);
-  drawClouds(); applyHighlight(); syncSliders();
+  $('gooBlur').setAttribute('stdDeviation',(16*FS/14).toFixed(1));
+  drawClouds(); applyHighlight();
 }
 
-/* Emotion clouds: one soft blob per emotion, wrapped around the chips that carry it (joined by a minimum spanning tree). */
+/* Emotion clouds: one soft blob per emotion, wrapped around the chips that carry it. They sit behind the entries and may spill onto empty space. */
 function drawClouds(){
-  const host=$('clouds'); host.textContent='';
+  const host=$('clouds'); if(!host)return; host.textContent='';
+  const u=FS/14;
   for(const k of EMO_ORDER){
     const pts=chipPts.filter(p=>p.e.emo===k&&matches(p.e)); if(!pts.length)continue;
     const svg=svgEl('svg',{class:'cloud',width:canvasSize.w,height:canvasSize.h,viewBox:`0 0 ${canvasSize.w} ${canvasSize.h}`,'data-e':k});
-    const g=svgEl('g',{filter:'url(#goo)',fill:EMO[k].color,stroke:EMO[k].color,'stroke-width':56,'stroke-linecap':'round'});
+    const g=svgEl('g',{filter:'url(#goo)',fill:EMO[k].color,stroke:EMO[k].color,'stroke-width':CH+64*u,'stroke-linecap':'round'});
     const inTree=[0], rest=pts.map((_,i)=>i).slice(1);
     while(rest.length){
       let best=null;
@@ -466,27 +511,25 @@ function drawClouds(){
       g.append(svgEl('line',{x1:pts[best.a].x,y1:pts[best.a].y,x2:pts[best.b].x,y2:pts[best.b].y}));
       inTree.push(best.b); rest.splice(rest.indexOf(best.b),1);
     }
-    for(const p of pts)g.append(svgEl('rect',{x:p.x-CW/2-18,y:p.y-CH/2-16,width:CW+36,height:CH+32,rx:30,'stroke-width':0}));
+    for(const p of pts)g.append(svgEl('rect',{x:p.x-CW/2-30*u,y:p.y-CH/2-30*u,width:CW+60*u,height:CH+60*u,rx:40*u,'stroke-width':0}));
     svg.append(g); host.append(svg);
   }
 }
 function applyHighlight(){
   const byRow=new Map(entries.map(e=>[e.row,e]));
   document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('dim',!matches(byRow.get(c.dataset.row))));
-  document.querySelectorAll('.pc').forEach(c=>{
+  document.querySelectorAll('.pc,.cg').forEach(c=>{
     const it=items.find(i=>i.k===c.dataset.p);
     c.classList.toggle('dim',!!hl.type&&!it.list.some(matches)&&!(hl.type==='pull'&&hl.val===it.k));
   });
   const n=entries.filter(matches).length;
   const label=hl.type==='emo'?EMO[hl.val].name:hl.type==='pull'?PULLS[hl.val].name:hl.type==='loc'?LOCS[hl.val]:'';
   $('filterNote').textContent=hl.type?`Showing ${plural(n,'observation','observations')}: ${label}. Select it again to clear.`:'';
-  // phone layout
   document.querySelectorAll('.mcard').forEach(c=>{const m=matches(byRow.get(c.dataset.row));c.classList.toggle('hit',!!hl.type&&m);c.classList.toggle('dim',!!hl.type&&!m)});
   document.querySelectorAll('.mgbtn').forEach(b=>{
     const it=items.find(i=>i.k===b.dataset.p);
     b.querySelector('.mmatch').textContent=hl.type?`${it.list.filter(matches).length} match`:'';
   });
-  updateThumb();
 }
 
 /* ============ Key (tabs) ============ */
@@ -518,25 +561,7 @@ tabBtns.forEach((b,i)=>{
   });
 });
 
-/* ============ Slider (synced with scrolling; thumb takes the strongest emotion in view) ============ */
-function updateThumb(){
-  const sc=$('scroller'); if(!chipPts.length)return;
-  const l=sc.scrollLeft, r=l+sc.clientWidth, cnt={};
-  for(const p of chipPts)if(p.x>=l&&p.x<=r&&matches(p.e))cnt[p.e.emo]=(cnt[p.e.emo]||0)+1;
-  const top=EMO_ORDER.filter(k=>cnt[k]).sort((a,b)=>cnt[b]-cnt[a])[0];
-  document.documentElement.style.setProperty('--thumb',top?EMO[top].color:'#d6d6d6');
-}
-function syncSliders(){
-  const sc=$('scroller'), h=$('hslider');
-  const mx=sc.scrollWidth-sc.clientWidth;
-  h.max=Math.max(0,mx); h.value=sc.scrollLeft; h.disabled=mx<=0; updateThumb();
-}
-$('scroller').addEventListener('scroll',syncSliders,{passive:true});
-$('hslider').addEventListener('input',e=>{$('scroller').scrollLeft=+e.target.value});
-addEventListener('resize',syncSliders);
-
 /* ============ Zoomed container: expanding entry cards ============ */
-let lastBtn=null;
 function entryCard(e){
   const media=e.photo?el('img',{src:e.photo,alt:'',loading:'lazy'}):el('span',{class:'ph',text:'No photo'});
   const b=el('button',{class:'card',type:'button','aria-haspopup':'dialog',style:`border-left-color:${EMO[e.emo].ink}`},media,
@@ -544,15 +569,15 @@ function entryCard(e){
   b.addEventListener('click',()=>openDetail(e));
   return b;
 }
-function openZoom(it,btn){
-  lastBtn=btn;
+function openZoom(it){
+  lastKey=it.k;
   const hint=pullHint(it.k), n=it.list.length;
   $('zTitle').textContent=''; $('zTitle').append(PULLS[it.k].name+(hint?` — ${hint}`:''),el('small',{text:`${plural(n,'entry','entries')}. Choose one for details.`}));
   $('zIcon').textContent=''; $('zIcon').append(shapeSVG(it.k));
   const g=$('zgrid'); g.textContent='';
   for(const e of it.list)g.append(entryCard(e));
-  const r=btn.getBoundingClientRect(), mr=document.querySelector('main').getBoundingClientRect();
-  $('overview').hidden=true; $('axis').hidden=true; $('keyRow').hidden=true; $('zoom').hidden=false;
+  const btn=document.querySelector(`.pc[data-p="${it.k}"]`), r=btn.getBoundingClientRect(), mr=document.querySelector('main').getBoundingClientRect();
+  $('overview').hidden=true; $('keyRow').hidden=true; $('zoom').hidden=false;
   $('zview').scrollTop=0;
   const zi=$('zoom'); zi.style.transformOrigin=`${Math.max(0,r.left+r.width/2-mr.left)}px ${Math.max(0,r.top+r.height/2-mr.top)}px`;
   zi.classList.remove('zooming'); void zi.offsetWidth; zi.classList.add('zooming');
@@ -560,8 +585,9 @@ function openZoom(it,btn){
 }
 function closeZoom(){
   if($('zoom').hidden)return;
-  $('zoom').hidden=true; $('overview').hidden=false; $('axis').hidden=false; $('keyRow').hidden=false;
-  syncSliders(); if(lastBtn)lastBtn.focus({preventScroll:true});
+  $('zoom').hidden=true; $('overview').hidden=false; $('keyRow').hidden=false;
+  const sc=$('scroller'); if(sc.clientWidth!==avail.w||sc.clientHeight!==avail.h)renderOverview();
+  const b=document.querySelector(`.pc[data-p="${lastKey}"]`); if(b)b.focus({preventScroll:true});
 }
 $('backBtn').addEventListener('click',closeZoom);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!document.querySelector('dialog[open]'))closeZoom(); });
@@ -614,7 +640,7 @@ function renderMenu(){
     el('p',{class:'def',text:'“Play is a state of being that people engage in for the sole purpose of the experience and the emotions it evokes, rather than the end result.'}),
     el('p',{class:'def',text:'Play at Northeastern grows as a voluntary, instinctual choice to explore and interact with our surroundings. It can be an individual or shared experience, initiated by desire, curiosity, challenge, instant gratification, chance, collection, urgency and visibility. And it results in positive feelings of joy, delight, contentment, curiosity, humor, or focus.”'}),
     el('h3',{text:'How to read the map'}),
-    el('p',{text:`${entries.length} observations of play. Each container shape is a pull to play: what drew people in. Each small box inside is one observation, and its colored edge is the emotion it evoked. The soft colored clouds laid over the containers are those emotions, so a cloud reaching across several containers shows which pulls led to the same feeling. Scroll sideways or use the slider. Use the key to highlight one emotion, pull or location. Select a container to open its entries, then select an entry for its full card.`}));
+    el('p',{text:`${entries.length} observations of play. Each container shape is a pull to play: what drew people in. Each small box inside is one observation, and its colored edge is the emotion it evoked. The soft colored clouds laid over the containers are those emotions, so a cloud reaching across several containers shows which pulls led to the same feeling. Clouds sit behind the entries and can spill onto empty space. Use the key to highlight one emotion, pull or location. Select a container to open its entries, then select an entry for its full card.`}));
 }
 $('menuBtn').addEventListener('click',()=>$('menu').showModal());
 
@@ -658,14 +684,14 @@ function renderMobile(){
   }
 }
 matchMedia('(max-width:600px)').addEventListener('change',e=>{if(e.matches)closeZoom()});
+let resizeT; addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{if(!$('overview').hidden)renderOverview()},150)});
 
 /* ============ Boot ============ */
 fetch('data/play-time-database.csv')
   .then(r=>{if(!r.ok)throw new Error('CSV request failed: '+r.status);return r.text()})
   .then(text=>{
     entries=parseCSV(text).filter(r=>r.row).map(makeEntry);
-    renderOverview(); renderMobile(); renderKey(); renderMenu(); applyHighlight();
-    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(syncSliders);
+    buildItems(); renderOverview(); renderMobile(); renderKey(); renderMenu(); applyHighlight();
   })
   .catch(err=>{
     console.error(err);
