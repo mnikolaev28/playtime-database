@@ -24,6 +24,8 @@
   /* ---------- header + key ---------- */
   header{background:var(--paper)}
   .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--red)}
+  .brand{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 16px;min-width:0}
+  .tagline{margin:0;font-size:.95rem;font-weight:500;color:#fff}
   h1{min-width:0;margin:0;font-size:1.35rem;font-weight:800;letter-spacing:.02em;color:#fff}
   .btn.pill{border:0;background:#fff;color:var(--redDark);padding:0 20px;font-weight:800;font-size:1rem;letter-spacing:.01em;box-shadow:0 2px 0 rgba(0,0,0,.3)}
   .btn.pill:active{transform:translateY(1px);box-shadow:none}
@@ -200,7 +202,7 @@
 <body>
 <header>
   <div class="bar">
-    <h1>Play at Northeastern</h1>
+    <div class="brand"><h1>Play at Northeastern</h1><p class="tagline">A database documenting how Northeastern University students engage with play.</p></div>
     <button class="btn pill" id="menuBtn" aria-haspopup="dialog">What is play?</button>
   </div>
   <div class="key" id="keyRow">
@@ -208,7 +210,7 @@
     <div class="tabs" role="tablist" aria-labelledby="keyLabel" id="tabs">
       <button class="tab" role="tab" id="tab-emo" data-tab="emo" aria-selected="true" aria-controls="kpanel">Emotions</button>
       <button class="tab" role="tab" id="tab-pull" data-tab="pull" aria-selected="false" tabindex="-1" aria-controls="kpanel">Pull</button>
-      <button class="tab" role="tab" id="tab-who" data-tab="who" aria-selected="false" tabindex="-1" aria-controls="kpanel">Alone vs. collective</button>
+      <button class="tab" role="tab" id="tab-who" data-tab="who" aria-selected="false" tabindex="-1" aria-controls="kpanel">Alone vs. Collective</button>
     </div>
     <div class="kpanel" id="kpanel" role="tabpanel" aria-labelledby="tab-emo"></div>
   </div>
@@ -285,8 +287,8 @@ const PULLS={
   challenge:{name:'Challenge'},
   visibility:{name:'Visibility'},
   curiosity:{name:'Curiosity'},
-  instant:{name:'Instant gratification'},
-  earned:{name:'Earned gratification'},
+  instant:{name:'Instant Gratification'},
+  earned:{name:'Earned Gratification'},
   community:{name:'Community'},
 };
 // Left-to-right order and top/bottom lane follow the sketch.
@@ -344,8 +346,9 @@ const plural=(n,a,b)=>`${n} ${n===1?a:b}`;
 /* ============ Build entries ============ */
 let entries=[];
 const TITLE_OVERRIDE={'9':'Thrifting on Campus','23':'Rice Cake Tower'}; // rows with no activity name in the data
+const TITLE_RENAME={'35':'Watching Football Game'}; // display-name edit; CSV untouched
 function makeEntry(r){
-  const title=(r.activity||'').trim()||TITLE_OVERRIDE[r.row]||'';
+  const title=TITLE_RENAME[r.row]||(r.activity||'').trim()||TITLE_OVERRIDE[r.row]||'';
   return {
     row:r.row, title:title||`Untitled observation (row ${r.row})`,
     date:r.date, loc:r.location, desc:(r.description||'').trim(),
