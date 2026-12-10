@@ -120,6 +120,7 @@
   .facts{display:flex;flex-direction:column;gap:16px}
   .menu{grid-template-columns:1fr}
   .menu h2{margin:0 52px 4px 0;font-size:clamp(2rem,5vw,3rem);line-height:1.05;font-weight:800}
+  .menu .kicker{margin:0 52px 6px 0;font-size:.95rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--redDark)}
   .menu .subhead{margin:0 0 14px;font-size:1.2rem;font-weight:500;color:var(--gray)}
   .menu .defbox{margin:6px 0 4px;padding:2px 0 2px 16px;border-left:5px solid var(--red)}
   .menu .defbox p:last-child{margin-bottom:0}
@@ -421,11 +422,25 @@ const hitPoly=it=>(SH[it.k].hit||SH[it.k].pack).map(p=>[it.x+p[0]*it.W,it.y+p[1]
 function chipInShape(rects,poly){
   return rects.some(r=>[[r[0],r[1]],[r[0]+r[2],r[1]],[r[0],r[1]+r[3]],[r[0]+r[2],r[1]+r[3]],[r[0]+r[2]/2,r[1]+r[3]/2]].some(c=>inPoly(c[0],c[1],poly)));
 }
+const SEP=28; // minimum clear space between container outlines (room for the hover bounce)
+function boundary(it){
+  const pl=hitPoly(it),out=[];
+  for(let i=0;i<pl.length;i++){const a=pl[i],b=pl[(i+1)%pl.length],n=Math.max(1,Math.floor(Math.hypot(b[0]-a[0],b[1]-a[1])/22));
+    for(let t=0;t<n;t++)out.push([a[0]+(b[0]-a[0])*t/n,a[1]+(b[1]-a[1])*t/n])}
+  return out;
+}
+function tooClose(a,b){
+  if(a.x-SEP>b.x+b.W||b.x-SEP>a.x+a.W||a.y-SEP>b.y+b.H||b.y-SEP>a.y+a.H)return false;
+  const pa=boundary(a),pb=boundary(b);
+  if(inPoly(pa[0][0],pa[0][1],hitPoly(b))||inPoly(pb[0][0],pb[0][1],hitPoly(a)))return true;
+  for(const p of pa)for(const q of pb)if((p[0]-q[0])**2+(p[1]-q[1])**2<SEP*SEP)return true;
+  return false;
+}
 function conflict(a,b){
   const ca=chipRects(a),cb=chipRects(b),la=labelRect(a),lb=labelRect(b);
   for(const r of ca){for(const q of cb)if(rectsOverlap(r,q,5))return true; if(rectsOverlap(r,lb,2))return true}
   for(const q of cb)if(rectsOverlap(q,la,2))return true;
-  return chipInShape(ca,hitPoly(b))||chipInShape(cb,hitPoly(a));
+  return chipInShape(ca,hitPoly(b))||chipInShape(cb,hitPoly(a))||tooClose(a,b);
 }
 function tryLayout(aw,ah){
   sizeItems();
@@ -681,6 +696,7 @@ function openDetail(e){
 function renderMenu(){
   const s=$('msheet'); s.textContent='';
   s.append(xButton($('menu')),
+    el('p',{class:'kicker',text:'Interaction Design Inquiry: Design for Play'}),
     el('h2',{id:'mTitle',text:'What is play?'}),
     el('p',{class:'subhead',text:'How can we define play on the Northeastern University campus?'}),
     el('div',{class:'defbox'},
